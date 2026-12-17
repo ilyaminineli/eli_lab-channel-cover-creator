@@ -14,40 +14,47 @@ The generator takes its philosophical foundation from [THE UNFIXED](https://gith
 - Generated variation remains inspectable, reproducible and editable.
 - Presets are starting points, not locked styles.
 
+## Current foundation
+
+- Framework-free browser application.
+- 16:9 composition with 1280 × 720 export.
+- Editable title, subtitle, eyebrow and marker.
+- Local image upload and crop controls.
+- Multiple layout families, palettes and texture treatments.
+- Seeded variation and JSON project export/import.
+- Local-first editing and export.
+
+See [Milestones](docs/MILESTONES.md) for the complete M0–M13 roadmap, status and acceptance criteria. See [Procedural Vision System](docs/PROCEDURAL-VISION.md) for the generative visual philosophy and technical vocabulary. See [Video Metadata Contract](docs/METADATA.md) for the YouTube metadata model and reference fixture.
+
 ## Run
 
-Open `index.html` in a modern browser, or run `python -m http.server 8000` and visit `http://localhost:8000`.
+Open index.html in a modern browser, or run:
 
-No build step, framework, remote API or account is required. The editor and export run locally in the browser.
+```bash
+python -m http.server 8000
+```
 
-## Features
+Then visit http://localhost:8000.
 
-- 16:9 canvas with 1280 × 720 PNG export.
-- Editable title, subtitle, eyebrow and episode marker.
-- Local image upload, crop scale and positioning.
-- Five procedural layout families and seeded variation.
-- Independent palette, type style, alignment, contrast and texture.
-- Undo/redo, randomise and reset.
-- Save/load serialisable project JSON.
-- Uploaded images stay local.
+No build step, framework, remote API or account is required for local composition and export.
 
 ## Architecture
 
-- `index.html` — editor structure.
-- `assets/styles.css` — visual system and responsive layout.
-- `assets/app.js` — state and interaction.
-- `assets/renderer.js` — canvas composition and PNG renderer.
+- index.html — editor structure.
+- assets/styles.css — visual system and responsive layout.
+- assets/app.js — state and interaction.
+- assets/renderer.js — canvas composition and PNG renderer.
 
-Preview and export consume the same renderer so their output stays consistent.
+Preview and export should consume the same renderer so their output remains consistent.
 
-## Principles for future development
+## Development principles
 
 1. Keep project state serialisable and portable.
 2. Keep visual parameters independent.
 3. Keep seeded procedural generation deterministic.
 4. Preserve text legibility and safe areas at actual thumbnail size.
 5. Test at full canvas and reduced thumbnail size.
-6. Add new composition systems as opt-in modules.
+6. Keep presets editable and versioned.
 7. Avoid dependencies without a concrete need.
 
-Initial framework-free studio foundation; the system should mature around actual use rather than premature abstraction.
+A milestone is complete only when its deliverables are implemented, its acceptance criteria are checked and its limitations are documented.
