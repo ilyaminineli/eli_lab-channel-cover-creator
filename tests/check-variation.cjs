@@ -43,10 +43,9 @@ const first = Variation.generateCandidates(base, options);
 const second = Variation.generateCandidates(base, options);
 assert.equal(first.length, 12);
 assert.deepEqual(first, second, "same seed and metrics must reproduce ranked candidates");
-assert.deepEqual(
-  first.map((item) => item.evaluation.overall),
-  [...first.map((item) => item.evaluation.overall)].sort((a, b) => b - a),
-);
+assert.deepEqual(first.map((item) => item.studyIndex), Array.from({ length: 12 }, (_, index) => index + 1));
+assert.ok(first.every((item) => item.rank === undefined), "No automatic winner rank");
+assert.ok(first.every((item) => !("quality" in item.evaluation) && !("overall" in item.evaluation)));
 assert.equal(new Set(first.map((item) => item.state.typeComposition)).size, 6);
 
 const geometricSignatures = new Set(first.map((item) => {
@@ -68,10 +67,10 @@ for (const candidate of first) {
   assert.equal(candidate.state.eyebrow, base.eyebrow);
   assert.equal(candidate.state.creditLine, base.creditLine);
   assert.equal(candidate.state.imageData, base.imageData);
-  assert.ok(candidate.rank >= 1 && candidate.rank <= 12);
-  assert.ok(candidate.evaluation.quality >= 0 && candidate.evaluation.quality <= 100);
-  assert.ok(candidate.evaluation.distinctiveness >= 0 && candidate.evaluation.distinctiveness <= 100);
-  assert.ok(candidate.evaluation.fit >= 0 && candidate.evaluation.fit <= 100);
+  assert.ok(Array.isArray(candidate.mutations));
+  assert.equal(candidate.parentId, "parent-4172");
+  assert.ok(Array.isArray(candidate.evaluation.textOverflow));
+  assert.ok(Array.isArray(candidate.evaluation.safeAreaContact));
   assert.ok(candidate.changes.includes("typography"));
   assert.ok(candidate.state.layers.some((layer) => layer.id === "image-source"));
   assert.ok(!candidate.state.layers.some((layer) => layer.id === "marker"));
@@ -106,9 +105,9 @@ titleLayer.height = 12;
 titleLayer.style.fontSize = 110;
 titleLayer.style.minFontSize = 90;
 const failed = Variation.evaluateCandidate(broken, metricsContext);
-assert.ok(failed.fit < 100, "overflow must reduce readability score");
-assert.ok(failed.notes.some((note) => note.includes("fitting")));
+assert.ok(failed.textOverflow.includes("title"), "overflow is a technical text-fit diagnostic");
+assert.ok(failed.notes.some((note) => note.includes("overflow")));
 
 console.log(
-  "M9 evaluation checks passed: actual geometry, fit, hierarchy, spacing, safety, structural novelty and deterministic ranking.",
+  "M9/M5.5 checks passed: stable seed order, mutation records, technical diagnostics and no automatic ranking.",
 );

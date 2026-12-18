@@ -1057,70 +1057,146 @@
     $("status").textContent = "FRAGMENT REMOVED / SOURCE RETAINED WHILE REFERENCED";
   }
 
+
   let variationCandidates = [];
-  async function generateVariationSet() {
-    if ($("variationScope").value === "image" && !state.imageData) {
-      $("variationGallery").hidden = true;
-      $("variationResults").replaceChildren();
-      $("status").textContent = "ADD AN IMAGE TO VARY IMAGE TREATMENT";
-      return;
-    }
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const metricsCanvas = document.createElement("canvas");
-    const metricsContext = metricsCanvas.getContext("2d");
-    variationCandidates = CoverVariation.generateCandidates(state, {
-      count: Number($("variationCount").value || 6),
-      mode: $("variationMode").value,
-      scope: $("variationScope").value,
-      strength: Number($("variationStrength").value || 0.45),
-      context: metricsContext,
-    });
-    const container = $("variationResults");
-    container.replaceChildren();
-    $("variationGallery").hidden = false;
-    variationCandidates.forEach((candidate, index) => {
-      const card = document.createElement("article");
-      card.className = "variation-card";
-      const canvas = document.createElement("canvas");
-      canvas.width = 320; canvas.height = 180;
-      canvas.setAttribute("aria-label", `Variation ${index + 1} preview`);
-      const previewState = {
-        ...candidate.state, image: state.image, loadedImages: state.loadedImages, materialPolicy: state.materialPolicy,
-        colors: { ...(CoverRenderer.PALETTES[candidate.state.palette] || CoverRenderer.PALETTES.unfixedNight) },
-      };
-      CoverRenderer.render(canvas, previewState);
-      const heading = document.createElement("h3");
-      heading.textContent = "RANK " + String(candidate.rank).padStart(2, "0") + " / " + candidate.evaluation.overall + " POINTS";
-      const summary = document.createElement("p");
-      const evaluation = candidate.evaluation;
-      summary.textContent =
-        "QUALITY " + evaluation.quality +
-        " / DISTINCT " + evaluation.distinctiveness +
-        " / FIT " + evaluation.fit +
-        " / HIERARCHY " + evaluation.hierarchy +
-        " / SPACING " + evaluation.spacing +
-        " · " + evaluation.notes.join(" · ");
-      const apply = document.createElement("button");
-      apply.type = "button"; apply.className = "button secondary";
-      apply.textContent = "Use this variation";
-      apply.addEventListener("click", () => applyVariation(candidate));
-      card.append(canvas, heading, summary, apply);
-      container.append(card);
-    });
-    $("status").textContent = `GENERATED / ${variationCandidates.length} CANDIDATES / SEED ${state.seed}`;
+  let variationStudy = null;
+  let studyShowExcluded = false;
+  function studyPreviewDimensions() {
+    const width=Number($("studyPreviewScale").value||320);
+    return {width,height:Math.round(width*9/16)};
   }
-  function applyVariation(candidate) {
-    if (!candidate || !candidate.state) return;
-    pushHistory();
-    const image = state.image, imageData = state.imageData, imageSources = state.imageSources;
-    const loadedImages = state.loadedImages, metadata = state.metadata;
-    state = { ...candidate.state, image, imageData, imageSources, loadedImages, metadata, selectedLayerId: "title" };
-    refreshPrimaryImageAlias();
-    delete state.marker;
-    state.colors = currentPalette();
-    Object.entries(bindings).forEach(([id, key]) => setControlValue(id, state[key]));
-    render();
-    $("status").textContent = `VARIATION APPLIED / SEED ${state.seed}`;
+  function renderStudyPreview(canvas,candidate) {
+    const size=studyPreviewDimensions(); canvas.width=size.width; canvas.height=size.height;
+    const runtime=variationStudy&&variationStudy.runtime?variationStudy.runtime:
+      {image:state.image,loadedImages:state.loadedImages,materialPolicy:state.materialPolicy};
+    CoverRenderer.render(canvas,{...candidate.state,image:runtime.image,loadedImages:runtime.loadedImages,
+      materialPolicy:runtime.materialPolicy,
+      colors:{...(CoverRenderer.PALETTES[candidate.state.palette]||CoverRenderer.PALETTES.unfixedNight)}});
+  }
+  function studyButton(label,onClick) {
+    const button=document.createElement("button"); button.type="button";
+    button.className="button secondary small"; button.textContent=label; button.addEventListener("click",onClick);
+    return button;
+  }
+  function formatStudyValue(value) {
+    if(value===null||value===undefined)return "∅";
+    return typeof value==="object"?JSON.stringify(value):String(value);
+  }
+  function renderVariationStudy() {
+    if(!variationStudy)return;
+    const root=$("variationResults"); root.replaceChildren();
+    const pinned=variationStudy.pinnedIds,excluded=variationStudy.excludedIds;
+    let visible=0;
+    variationStudy.candidates.forEach((candidate)=>{
+      const isExcluded=excluded.has(candidate.id); if(isExcluded&&!studyShowExcluded)return; visible++;
+      const card=document.createElement("article");
+      card.className="variation-card"+(pinned.has(candidate.id)?" is-pinned":"")+(isExcluded?" is-excluded":"");
+      const canvas=document.createElement("canvas"); canvas.className="study-preview";
+      canvas.setAttribute("aria-label","Candidate "+candidate.studyIndex+" at "+$("studyPreviewScale").value+" px");
+      renderStudyPreview(canvas,candidate);
+      const heading=document.createElement("h3");
+      heading.textContent="CANDIDATE "+String(candidate.studyIndex).padStart(2,"0")+
+        (pinned.has(candidate.id)?" / PINNED":"")+(isExcluded?" / EXCLUDED":"");
+      const family=document.createElement("p"); family.className="study-card-family";
+      family.textContent="FAMILY / "+((candidate.family&&candidate.family.label)||"Active family")+
+        (candidate.family&&candidate.family.secondary?" + "+candidate.family.secondary:"");
+      const changes=document.createElement("p"); changes.className="study-card-mutations";
+      changes.textContent="MUTATIONS / "+(candidate.mutations||[]).map((mutation)=>{
+        if(mutation.kind==="relationship")return "RELATION / "+(mutation.from&&mutation.from.relation)+" → "+
+          (mutation.to&&mutation.to.relation)+" / "+mutation.selectedId+
+          (mutation.targetId?" ↔ "+mutation.targetId:"")+" / "+mutation.reason;
+        return mutation.label+" / "+mutation.path+" / "+formatStudyValue(mutation.from)+" → "+formatStudyValue(mutation.to);
+      }).join(" · ");
+      if(!candidate.mutations||!candidate.mutations.length)changes.textContent="MUTATIONS / "+(candidate.changes||[]).join(", ");
+      const report=document.createElement("p"); report.className="study-card-diagnostics";
+      const notes=candidate.evaluation&&candidate.evaluation.notes||[];
+      const relationNotes=(candidate.changes||[]).includes("relationships")
+        ?CoverFragments.analyzeRelationships(candidate.state.layers,candidate.state.familyProfile)
+          .map((warning)=>warning.severity.toUpperCase()+" / "+warning.message):[];
+      report.textContent="TECHNICAL / "+(notes.length?notes.join(" · "):"No text overflow or safe-margin contact detected")+
+        (relationNotes.length?" / RELATIONSHIP STRUCTURE / "+relationNotes.join(" · "):"");
+      const review=document.createElement("p"); review.className="study-card-review";
+      review.textContent="PERCEPTUAL REVIEW / small-scale survival · figure/ground · grouping · hierarchy · balance/tension · material reading · promise/context";
+      const note=document.createElement("textarea"); note.className="study-note"; note.rows=2;
+      note.placeholder="Creator observation: what changes in the reading?";
+      note.setAttribute("aria-label","Perceptual notes for candidate "+candidate.studyIndex);
+      note.value=candidate.studyNote||""; note.addEventListener("input",()=>{candidate.studyNote=note.value;});
+      const actions=document.createElement("div"); actions.className="study-card-actions";
+      actions.append(
+        studyButton(pinned.has(candidate.id)?"Unpin":"Pin",()=>{if(pinned.has(candidate.id))pinned.delete(candidate.id);else pinned.add(candidate.id);renderVariationStudy();}),
+        studyButton(isExcluded?"Reinstate":"Exclude",()=>{if(isExcluded)excluded.delete(candidate.id);else excluded.add(candidate.id);renderVariationStudy();}),
+        studyButton("Remix",()=>remixStudyCandidate(candidate)),
+        studyButton("Apply to cover",()=>applyVariation(candidate))
+      );
+      card.append(canvas,heading,family,changes,report,review,note,actions); root.append(card);
+    });
+    const total=variationStudy.candidates.length;
+    $("studySummary").textContent="PARENT / SEED "+variationStudy.parentSeed+" · CANDIDATES "+total+
+      " · INCLUDED "+(total-excluded.size)+" · PINNED "+pinned.size+" · EXCLUDED "+excluded.size+
+      " · VISIBLE "+visible+" · FAMILY ACTIONS USE THE PRIMARY/SECONDARY INTERSECTION";
+    $("toggleStudyExcluded").disabled=excluded.size===0;
+    $("toggleStudyExcluded").textContent=studyShowExcluded?"Hide excluded":"Show excluded ("+excluded.size+")";
+    $("restoreStudyParent").disabled=!variationStudy.parentState;
+  }
+  async function generateVariationSet() {
+    const scope=$("variationScope").value;
+    if(scope==="image"&&!state.imageData&&!Object.keys(state.imageSources||{}).length) {
+      $("variationGallery").hidden=true; $("variationResults").replaceChildren();
+      $("status").textContent="ADD AN IMAGE TO VARY IMAGE TREATMENT"; return;
+    }
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const metrics=document.createElement("canvas").getContext("2d");
+    const parentState=snapshot(),selected=getSelectedImageLayer();
+    try {
+      variationCandidates=CoverVariation.generateCandidates(state,{
+        count:Number($("variationCount").value||6),mode:$("variationMode").value,scope,
+        strength:Number($("variationStrength").value||.45),context:metrics,
+        selectedId:selected?selected.id:undefined,targetId:selected?(selected.relationTargetId||undefined):undefined,
+      });
+    } catch(error) {
+      $("status").textContent="STUDY NOT GENERATED / "+(error&&error.message?error.message:"CHECK FAMILY AND FRAGMENT POLICY"); return;
+    }
+    if(!variationCandidates.length){$("status").textContent="NO COMPATIBLE CANDIDATES";return;}
+    variationStudy={parentState,parentSeed:state.seed,candidates:variationCandidates,
+      pinnedIds:new Set(),excludedIds:new Set(),nextIndex:variationCandidates.length+1,
+      runtime:{image:state.image,loadedImages:state.loadedImages,materialPolicy:state.materialPolicy}};
+    studyShowExcluded=false; $("variationGallery").hidden=false; renderVariationStudy();
+    $("status").textContent="STUDY CREATED / "+variationCandidates.length+" CANDIDATES / PARENT SEED "+state.seed;
+  }
+  function remixStudyCandidate(candidate) {
+    if(!variationStudy||!candidate)return;
+    const seed=(Math.abs(Math.trunc(Number(candidate.state.seed)||variationStudy.parentSeed||1))+
+      variationStudy.nextIndex*2654435761)>>>0;
+    try {
+      const remixes=CoverVariation.remixCandidate(candidate,{count:4,mode:"remix",strength:.65,seed:seed||1});
+      if(!remixes.length){$("status").textContent="REMIX NOT CREATED / NO ALTERNATE RELATION";return;}
+      const remix=remixes[0]; remix.id="candidate-"+variationStudy.nextIndex;
+      remix.studyIndex=variationStudy.nextIndex; remix.parentCandidateId=candidate.id; variationStudy.nextIndex++;
+      variationStudy.candidates.push(remix); variationCandidates=variationStudy.candidates;
+      renderVariationStudy(); $("status").textContent="REMIX ADDED / "+remix.id.toUpperCase()+" / PARENT RETAINED";
+    } catch(error) {
+      $("status").textContent="REMIX NOT CREATED / "+(error&&error.message?error.message:"NO ALTERNATIVE");
+    }
+  }
+  async function applyVariation(candidate) {
+    if(!candidate||!candidate.state)return; pushHistory();
+    try {
+      await loadState(candidate.state);
+      state.selectedLayerId=candidate.state.selectedLayerId&&state.layers.some((layer)=>layer.id===candidate.state.selectedLayerId)
+        ?candidate.state.selectedLayerId:"title";
+      render(); $("status").textContent="CANDIDATE APPLIED / "+candidate.id.toUpperCase()+" / STUDY PARENT RETAINED";
+    } catch(error) {
+      $("status").textContent="CANDIDATE LOAD FAILED / "+(error&&error.message?error.message:"SOURCE COULD NOT BE RESTORED");
+    }
+  }
+  async function restoreStudyParent() {
+    if(!variationStudy||!variationStudy.parentState)return; pushHistory();
+    try {
+      await loadState(variationStudy.parentState); render();
+      $("status").textContent="PARENT RESTORED / SEED "+variationStudy.parentSeed+" / STUDY RETAINED";
+    } catch(error) {
+      $("status").textContent="PARENT RESTORE FAILED / "+(error&&error.message?error.message:"SOURCE COULD NOT BE RESTORED");
+    }
   }
 
   function bindControls() {
@@ -1287,12 +1363,17 @@
     });
 
     $("randomise").addEventListener("click", generateVariationSet);
+    $("studyPreviewScale").addEventListener("change", renderVariationStudy);
+    $("toggleStudyExcluded").addEventListener("click", () => { studyShowExcluded = !studyShowExcluded; renderVariationStudy(); });
+    $("restoreStudyParent").addEventListener("click", restoreStudyParent);
 
     $("reset").addEventListener("click", () => {
       pushHistory();
       $("variationGallery").hidden = true;
       $("variationResults").replaceChildren();
       variationCandidates = [];
+      variationStudy = null;
+      studyShowExcluded = false;
       state = {
         ...DEFAULTS,
         familyProfile: CoverFamilies.createProjectModel("archive-plate"),

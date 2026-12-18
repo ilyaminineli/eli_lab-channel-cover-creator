@@ -7,7 +7,7 @@
     remix: { groups: 3, intensity: 0.72, label: "Remix" },
     wild: { groups: 4, intensity: 1, label: "Wild" },
   };
-  const SCOPES = [...GROUPS, "balanced"];
+  const SCOPES = [...GROUPS, "balanced", "relationships"];
   const TYPE_COMPOSITIONS = {
     anchored: { label: "Anchored", title: [0, 0, 1, "left"], support: [0, 0, 1, "left"], rule: 1 },
     offset: { label: "Offset", title: [16, -8, 0.92, "left"], support: [54, 14, 0.78, "left"], rule: 0.76 },
@@ -152,55 +152,29 @@
     if (value <= maximum) return 100;
     return Math.round(clamp(100 - (value - maximum) * 0.35, 0, 100));
   }
+
   function evaluateCandidate(state, context) {
     const ctx = context || createApproximateContext();
     const layers = state.layers || [];
     const byId = (id) => layers.find((layer) => layer.id === id && layer.visible);
-    const title = byId("title"), support = byId("subtitle"), eyebrow = byId("eyebrow"), credit = byId("creditLine");
-    const roles = [title, support, eyebrow, credit].filter(Boolean);
-    if (!roles.length) return {
-      quality: 0, overall: 0, fit: 0, hierarchy: 0, spacing: 0, safety: 0,
-      density: 0, distinctiveness: 0, notes: ["No visible editorial text"],
-    };
+    const roles = [byId("title"), byId("subtitle"), byId("eyebrow"), byId("creditLine")].filter(Boolean);
     const reports = {};
     roles.forEach((layer) => { reports[layer.id] = CoverRenderer.measureTextLayout(ctx, layer); });
-    const overflowCount = roles.filter((layer) => reports[layer.id].overflow).length;
-    const fit = Math.round(clamp(100 - overflowCount * 42, 0, 100));
-    const titleSize = reports.title ? reports.title.fontSize : 0;
-    const supportSize = reports.subtitle ? reports.subtitle.fontSize : 0;
-    const details = [reports.eyebrow, reports.creditLine].filter(Boolean).map((item) => item.fontSize);
-    const detailSize = details.length ? Math.max(...details) : 10;
-    const hierarchy = Math.round(
-      ratioScore(titleSize / Math.max(1, supportSize), 2.5, 1.7) * 0.68 +
-      ratioScore(supportSize / Math.max(1, detailSize), 2, 1.35) * 0.32
-    );
-    const titleGap = title && support && reports.title ? support.y - (title.y + reports.title.lineHeight * reports.title.lines.length) : 0;
-    const supportGap = support && credit && reports.subtitle ? credit.y - (support.y + reports.subtitle.lineHeight * reports.subtitle.lines.length) : 0;
-    const spacing = Math.round(intervalScore(titleGap, 24, 220) * 0.62 + intervalScore(supportGap, 10, 112) * 0.38);
-    const safe = 32;
-    const safeCount = roles.filter((layer) =>
-      layer.x >= safe && layer.y >= safe &&
-      layer.x + layer.width <= CoverRenderer.WIDTH - safe &&
-      layer.y + layer.height <= CoverRenderer.HEIGHT - safe
-    ).length;
-    const safety = Math.round(100 * safeCount / roles.length);
-    const titleFill = title && reports.title ? Math.max(...reports.title.widths, 0) / Math.max(1, title.width) : 0;
-    const supportFill = support && reports.subtitle ? Math.max(...reports.subtitle.widths, 0) / Math.max(1, support.width) : 0;
-    const density = Math.round(ratioScore(titleFill, 0.72, 0.55) * 0.7 + ratioScore(supportFill, 0.56, 0.5) * 0.3);
-    const quality = Math.round(fit * 0.34 + hierarchy * 0.23 + spacing * 0.19 + safety * 0.14 + density * 0.10);
+    const textOverflow = roles.filter((layer) => reports[layer.id] && reports[layer.id].overflow).map((layer) => layer.id);
+    const safeAreaContact = roles.filter((layer) =>
+      layer.x < 32 || layer.y < 32 ||
+      layer.x + layer.width > CoverRenderer.WIDTH - 32 ||
+      layer.y + layer.height > CoverRenderer.HEIGHT - 32
+    ).map((layer) => layer.id);
     const notes = [];
-    if (overflowCount) notes.push(overflowCount + " text role(s) need fitting");
-    if (titleGap < 0 || supportGap < 0) notes.push("Text blocks collide");
-    if (hierarchy < 58) notes.push("Weak scale hierarchy");
-    if (safety < 100) notes.push("Text approaches the safe edge");
-    if (!notes.length) notes.push(TYPE_COMPOSITIONS[state.typeComposition]?.label || "Clear typographic structure");
-    return {
-      quality, overall: quality, fit, hierarchy, spacing, safety, density, distinctiveness: 0,
+    if (!roles.length) notes.push("No visible editorial text layers to inspect");
+    if (textOverflow.length) notes.push("Text overflow: " + textOverflow.join(", "));
+    if (safeAreaContact.length) notes.push("Text touches the 32 px safe margin: " + safeAreaContact.join(", "));
+    return { textOverflow, safeAreaContact,
       titleLines: reports.title ? reports.title.lines.length : 0,
-      supportLines: reports.subtitle ? reports.subtitle.lines.length : 0,
-      titleSize, supportSize, titleSupportGap: Math.round(titleGap), supportCreditGap: Math.round(supportGap), notes,
-    };
+      supportLines: reports.subtitle ? reports.subtitle.lines.length : 0, notes };
   }
+
   function featureDistance(left, right) {
     const byId = (state, id) => (state.layers || []).find((layer) => layer.id === id) || {};
     const lt = byId(left.state, "title"), rt = byId(right.state, "title");
@@ -223,29 +197,206 @@
     const total = dimensions.reduce((sum, item) => sum + item[1], 0);
     return dimensions.reduce((sum, item) => sum + clamp(item[0], 0, 1) * item[1], 0) / total;
   }
+
   function evaluateCandidateSet(candidates, context) {
     candidates.forEach((candidate) => { candidate.evaluation = evaluateCandidate(candidate.state, context); });
     candidates.forEach((candidate, index) => {
       const distances = candidates.filter((other, otherIndex) => otherIndex !== index)
         .map((other) => featureDistance(candidate, other));
-      const nearest = distances.length ? Math.min(...distances) : 0;
-      candidate.evaluation.distinctiveness = Math.round(clamp(nearest / 0.28 * 100, 0, 100));
-      candidate.evaluation.overall = Math.round(candidate.evaluation.quality * 0.86 + candidate.evaluation.distinctiveness * 0.14);
+      candidate.nearestStructuralDifference = distances.length ? Number(Math.min(...distances).toFixed(3)) : null;
     });
-    candidates.sort((left, right) =>
-      right.evaluation.overall - left.evaluation.overall ||
-      right.evaluation.quality - left.evaluation.quality ||
-      left.id.localeCompare(right.id)
-    );
-    candidates.forEach((candidate, index) => { candidate.rank = index + 1; });
+    // Seeded generation order is the comparison order; difference is descriptive, never a rank.
     return candidates;
   }
+
+
+  const RELATIONSHIP_REASONS = {
+    independent: "Remove the recorded pair relation and return the fragment to an independent editable state.",
+    "focus-detail": "Test whether an inset detail adds information while retaining the larger source as context.",
+    "overall-detail": "Compare an evidence-bearing overall view with a subordinate detail fragment.",
+    "contextual-pair": "Keep two source frames distinct while testing their contextual relationship.",
+    juxtaposition: "Place two source fragments side by side and test the meaning created by their adjacency.",
+    repetition: "Repeat the same source asset to test recurrence without fabricating a second source.",
+    overlap: "Create a partial intersection so the contact between fragments becomes part of the composition.",
+    collision: "Test a stronger intersection and z-order conflict between the two source frames.",
+    sequence: "Arrange the pair as adjacent entries in a reading sequence.",
+    "contact-strip": "Arrange the complete fragment set as an ordered contact strip.",
+  };
+  const MUTATION_LABELS = {
+    layout:"Layout", alignment:"Alignment", palette:"Palette", texture:"Texture", density:"Texture density",
+    titleTypeface:"Title typeface", supportTypeface:"Supporting typeface", metaTypeface:"Metadata typeface",
+    typeRhythm:"Type rhythm", typeComposition:"Type composition", titleScale:"Title scale",
+    supportScale:"Supporting scale", titleTrackingAdjust:"Title tracking", supportTrackingAdjust:"Supporting tracking",
+    imageTreatment:"Image treatment", imageScale:"Image scale", imageX:"Image focal X", imageY:"Image focal Y",
+  };
+  function sameValue(a,b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function describeStateMutations(source, candidate) {
+    const changes = [];
+    Object.keys(MUTATION_LABELS).forEach((key) => {
+      if (!sameValue(source[key], candidate[key])) changes.push({
+        kind:"parameter", path:key, label:MUTATION_LABELS[key],
+        from:source[key] === undefined ? null : source[key], to:candidate[key] === undefined ? null : candidate[key],
+      });
+    });
+    const layerFields = ["x","y","width","height","rotation","opacity","visible","locked","imageScale","imageX","imageY",
+      "imageFit","imageTreatment","imageContrast","fragmentRole","compositionRelation","relationTargetId","relationshipGroupId","relationshipOrder"];
+    const styleFields = ["fontSize","fontFamily","fontWeight","align","tracking","lineHeight","letterSpacing"];
+    (source.layers || []).forEach((before) => {
+      const after = (candidate.layers || []).find((item) => item.id === before.id);
+      if (!after) return;
+      layerFields.forEach((key) => {
+        if (!sameValue(before[key],after[key])) changes.push({kind:"layer",path:"layers["+before.id+"]."+key,
+          label:before.name+" / "+key,from:before[key] === undefined ? null : before[key],to:after[key] === undefined ? null : after[key]});
+      });
+      styleFields.forEach((key) => {
+        const from = before.style && before.style[key], to = after.style && after.style[key];
+        if (!sameValue(from,to)) changes.push({kind:"layer-style",path:"layers["+before.id+"].style."+key,
+          label:before.name+" / "+key,from:from === undefined ? null : from,to:to === undefined ? null : to});
+      });
+    });
+    return changes;
+  }
+  function familyDescriptor(source) {
+    const model=source.familyProfile || {}, primary=model.primaryFamily || "archive-plate";
+    return {primary,secondary:model.secondaryFamily || null,
+      label:(model.profiles && model.profiles[primary] && model.profiles[primary].name) || primary};
+  }
+  function layerSnapshot(layer,layers) {
+    return layer ? {relation:layer.compositionRelation || "independent",role:layer.fragmentRole || "supporting",
+      x:Number(layer.x||0),y:Number(layer.y||0),width:Number(layer.width||0),height:Number(layer.height||0),
+      zOrder:Math.max(0,(layers||[]).findIndex((item)=>item.id===layer.id))} : null;
+  }
+  function relationshipPairs(source,options,images) {
+    const byId=(id)=>images.find((layer)=>layer.id===id)||null;
+    const chosen=byId(options.selectedId)||byId(source.selectedLayerId);
+    if(chosen) {
+      const target=byId(options.targetId)||byId(chosen.relationTargetId)||images.find((layer)=>layer.id!==chosen.id)||null;
+      return target ? [{selectedId:chosen.id,targetId:target.id}] : [];
+    }
+    const pairs=[];
+    for(let i=0;i<images.length;i++) for(let j=i+1;j<images.length;j++) pairs.push({selectedId:images[j].id,targetId:images[i].id});
+    return pairs;
+  }
+  function relationVariants(relation) {
+    if(["juxtaposition","contextual-pair","sequence"].includes(relation)) return [{gap:16},{gap:32},{gap:56}];
+    if(["focus-detail","overall-detail","repetition"].includes(relation)) return [{scaleFactor:.82},{scaleFactor:1},{scaleFactor:1.18}];
+    if(["overlap","collision"].includes(relation)) return [{offsetX:-.08,offsetY:0},{offsetX:0,offsetY:0},{offsetX:.08,offsetY:.05}];
+    return [{}];
+  }
+  function adjustRelationshipVariant(layers,selectedId,targetId,relation,variant) {
+    const item=layers.find((layer)=>layer.id===selectedId&&layer.type==="image");
+    const target=layers.find((layer)=>layer.id===targetId&&layer.type==="image");
+    if(!item||!target||!variant) return;
+    if(variant.scaleFactor&&variant.scaleFactor!==1) {
+      const width=Math.max(48,Math.round(item.width*variant.scaleFactor));
+      const height=Math.max(48,Math.round(item.height*variant.scaleFactor));
+      const x=["focus-detail","overall-detail"].includes(relation)?target.x+target.width-width*.82:
+        relation==="repetition"?target.x+target.width*.32:item.x+(item.width-width)/2;
+      const y=["focus-detail","overall-detail"].includes(relation)?target.y+target.height-height*.82:
+        relation==="repetition"?target.y+target.height*.18:item.y+(item.height-height)/2;
+      item.width=width; item.height=height;
+      item.x=Math.max(-width+12,Math.min(1268,x)); item.y=Math.max(-height+12,Math.min(708,y));
+    }
+    if(Number.isFinite(variant.offsetX)||Number.isFinite(variant.offsetY)) {
+      item.x=Math.max(-item.width+12,Math.min(1268,item.x+target.width*Number(variant.offsetX||0)));
+      item.y=Math.max(-item.height+12,Math.min(708,item.y+target.height*Number(variant.offsetY||0)));
+    }
+  }
+  function generateRelationshipCandidates(sourceState,options={}) {
+    if(!globalThis.CoverFragments) throw new Error("Relationship studies require the fragment relationship engine.");
+    const count=[4,6,8,12].includes(Number(options.count))?Number(options.count):6;
+    const source=cleanState(sourceState);
+    const seed=(Math.abs(Math.trunc(Number(options.seed??source.seed)||1))>>>0)||1;
+    const images=CoverFragments.getImageLayers(source.layers);
+    if(images.length<2) throw new Error("Relationship studies need at least two image fragments.");
+    const policy=CoverFragments.getCompositionPolicy(source.familyProfile);
+    const pairs=relationshipPairs(source,options,images).filter((pair)=>{
+      const selected=images.find((item)=>item.id===pair.selectedId),target=images.find((item)=>item.id===pair.targetId);
+      return selected&&target&&selected.id!==target.id&&!selected.locked&&!target.locked;
+    });
+    if(!pairs.length) throw new Error("Choose two different unlocked image fragments for the relationship study.");
+    const combinations=[];
+    pairs.forEach((pair)=>{
+      const selected=images.find((item)=>item.id===pair.selectedId),current=selected.compositionRelation||"independent";
+      policy.allowed.forEach((relation)=>{
+        if(relation===current) return;
+        if(relation==="repetition") {
+          const target=images.find((item)=>item.id===pair.targetId);
+          if(!target||target.sourceId!==selected.sourceId) return;
+        }
+        if(relation==="contact-strip"&&images.some((item)=>item.locked)) return;
+        relationVariants(relation).forEach((variant)=>combinations.push({...pair,relation,variant}));
+      });
+    });
+    if(!combinations.length) throw new Error("No compatible relationship alternatives are available for this family and fragment pair.");
+    const ordered=shuffle(CoverRenderer.seededRandom(seed),combinations);
+    const parentId="parent-"+String(source.seed||seed),family=familyDescriptor(source);
+    return ordered.slice(0,count).map((combo,index)=>{
+      const before=CoverRenderer.clone(source.layers||[]);
+      const prepared=CoverRenderer.clone(source.layers||[]);
+      const selected=prepared.find((item)=>item.id===combo.selectedId);
+      if(selected) {
+        selected.compositionRelation="independent"; selected.relationTargetId=null;
+        selected.relationshipGroupId=null; selected.relationshipOrder=0; selected.relationshipNote="";
+      }
+      let layers;
+      if(combo.relation==="independent") layers=prepared;
+      else {
+        const result=CoverFragments.applyRelationship(prepared,{
+          selectedId:combo.selectedId,targetId:combo.targetId,relation:combo.relation,policy,
+          note:RELATIONSHIP_REASONS[combo.relation]||"Relationship alternative generated for comparison.",
+          gap:combo.variant.gap,
+        });
+        layers=result.layers;
+        adjustRelationshipVariant(layers,combo.selectedId,combo.targetId,combo.relation,combo.variant);
+      }
+      const state=cleanState(source); state.layers=layers; state.selectedLayerId=combo.selectedId;
+      const beforeSelected=before.find((item)=>item.id===combo.selectedId);
+      const afterSelected=layers.find((item)=>item.id===combo.selectedId);
+      const changedFragments=CoverFragments.getImageLayers(layers).filter((layer)=>{
+        const original=before.find((item)=>item.id===layer.id);
+        return original&&!sameValue(
+          [original.x,original.y,original.width,original.height,original.fragmentRole,original.compositionRelation,original.relationTargetId,original.relationshipGroupId,original.relationshipOrder],
+          [layer.x,layer.y,layer.width,layer.height,layer.fragmentRole,layer.compositionRelation,layer.relationTargetId,layer.relationshipGroupId,layer.relationshipOrder]
+        );
+      }).map((layer)=>layer.id);
+      const mutation={kind:"relationship",path:"layers["+combo.selectedId+"].compositionRelation",
+        selectedId:combo.selectedId,targetId:combo.relation==="independent"?null:combo.targetId,
+        action:combo.relation,label:policy.labels[combo.relation]||combo.relation,
+        from:layerSnapshot(beforeSelected,before),to:layerSnapshot(afterSelected,layers),changedFragments,
+        variant:CoverRenderer.clone(combo.variant),
+        reason:RELATIONSHIP_REASONS[combo.relation]||"Compare an alternate relation between authentic source fragments."};
+      const candidate={id:"candidate-"+(index+1),studyIndex:index+1,
+        mode:MODES[options.mode]?MODES[options.mode].label:"Relationship study",
+        state,changes:["relationships"],mutations:[mutation],parentId,family,
+        preserve:["source asset identity","fragment provenance","editable text","factual metadata","family selection"],
+        studyNote:""};
+      candidate.evaluation=evaluateCandidate(state,options.context||createApproximateContext());
+      return candidate;
+    });
+  }
+  function remixCandidate(candidate,options={}) {
+    if(!candidate||!candidate.state) return [];
+    const seed=(Math.abs(Math.trunc(Number(options.seed??candidate.state.seed)||1))>>>0)||1;
+    const relationship=(candidate.changes||[]).includes("relationships");
+    const scope=relationship?"relationships":
+      ((candidate.changes||[]).find((group)=>SCOPES.includes(group)&&group!=="balanced")||"balanced");
+    const mutation=(candidate.mutations||[]).find((item)=>item.kind==="relationship");
+    return generateCandidates(candidate.state,{
+      count:[4,6,8,12].includes(Number(options.count))?Number(options.count):4,
+      mode:options.mode||"remix",scope,strength:options.strength??.65,seed,
+      selectedId:mutation&&mutation.selectedId,targetId:mutation&&mutation.targetId,context:options.context,
+    });
+  }
+
   function generateCandidates(sourceState, options = {}) {
     const count = [4, 6, 8, 12].includes(Number(options.count)) ? Number(options.count) : 6;
     const mode = MODES[options.mode] ? options.mode : "explore";
     const scope = SCOPES.includes(options.scope) ? options.scope : "balanced";
+    if (scope === "relationships") return generateRelationshipCandidates(sourceState, options);
     const strength = clamp(Number(options.strength ?? 0.45), 0, 1);
     const source = cleanState(sourceState);
+    if (options.seed !== undefined) source.seed = Number(options.seed) || source.seed;
     const baseSeed = (Math.abs(Math.trunc(Number(source.seed) || 1)) >>> 0) || 1;
     const compositionKeys = Object.keys(TYPE_COMPOSITIONS);
     const eligible = scope === "balanced"
@@ -274,18 +425,9 @@
       } else {
         candidate.typeComposition = source.typeComposition || "anchored";
       }
-      const existingImageLayers = (source.layers || [])
-        .filter((layer) => layer && layer.type === "image")
-        .map((layer) => CoverRenderer.clone(layer));
-      candidate.layers = CoverRenderer.createDefaultLayers(candidate);
-      if (existingImageLayers.length) {
-        const placeholderIndex = candidate.layers.findIndex((layer) =>
-          layer.id === "image-source" || layer.id === "image-placeholder",
-        );
-        if (placeholderIndex >= 0) {
-          candidate.layers.splice(placeholderIndex, 1, ...existingImageLayers);
-        }
-      }
+      candidate.layers = (source.layers || []).length
+        ? CoverRenderer.clone(source.layers)
+        : CoverRenderer.createDefaultLayers(candidate);
       if (changes.includes("image")) {
         const imageLayers = candidate.layers.filter((layer) => layer.type === "image");
         const profileModel = source.familyProfile || {};
@@ -312,11 +454,17 @@
         candidate.supportTypeface || "serif", candidate.metaTypeface || "mono",
         candidate.typeRhythm || "balanced",
       ].join(":");
-      return { id: "candidate-" + (index + 1), mode: MODES[mode].label, state: candidate, changes };
+      const item = { id: "candidate-" + (index + 1), studyIndex: index + 1, mode: MODES[mode].label, state: candidate, changes };
+      item.parentId = "parent-" + String(source.seed || baseSeed);
+      item.family = familyDescriptor(source);
+      item.preserve = ["source asset identity", "editable text", "factual metadata", "family selection", "unchanged fragment records"];
+      item.mutations = describeStateMutations(source, candidate);
+      item.studyNote = "";
+      return item;
     });
     return evaluateCandidateSet(candidates, options.context || createApproximateContext());
   }
-  const API = { MODES, SCOPES, TYPE_COMPOSITIONS, generateCandidates, evaluateCandidate, evaluateCandidateSet, featureDistance };
+  const API = { MODES, SCOPES, TYPE_COMPOSITIONS, generateCandidates, generateRelationshipCandidates, remixCandidate, evaluateCandidate, evaluateCandidateSet, featureDistance, describeStateMutations };
   globalThis.CoverVariation = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
 })();

@@ -21,7 +21,7 @@
       <a class="brand" href="./">eli_lab <span>/ COVER CREATOR</span></a>
       <div class="top-meta">
         <span class="live-dot"></span> LOCAL COMPOSITION ENGINE
-        <span class="version">0.3.0 / M1 + VARIATIONS</span>
+        <span class="version">M5.5 / PERCEPTUAL STUDIES</span>
       </div>
     </header>
     <main class="workspace">
@@ -345,6 +345,7 @@
             <option value="texture">Texture</option>
             <option value="typography">Typography</option>
             <option value="image">Image treatment</option>
+            <option value="relationships">Fragment relationships</option>
           </select></label>
           <label>Candidates<select id="variationCount">
             <option value="4">4 candidates</option><option value="6" selected>6 candidates</option>
@@ -358,7 +359,7 @@
             <button id="randomise" class="button primary">Generate candidates ↗</button>
             <button id="reset" class="button secondary">Reset</button>
           </div>
-          <p class="hint">Generate editable alternatives. Your title, credits and artwork stay fixed; only the selected visual scope evolves.</p>
+          <p class="hint">Create a comparison study from the current arrangement. Candidates retain the same parent, source assets and factual content; relationship studies use only the active family or hybrid intersection.</p>
         </section>
         <details class="advanced-editing">
           <summary>Advanced / manual layer controls</summary>
@@ -494,9 +495,14 @@
           hidden
         >
           <div class="variation-gallery-head">
-            <p class="kicker">VARIATION ATLAS / CANDIDATES</p>
-            <span>SELECT A CANDIDATE TO APPLY</span>
+            <div><p class="kicker">COMPARISON STUDY / CANDIDATES</p><span>SEED ORDER · NO AUTOMATIC WINNER</span></div>
+            <div class="study-toolbar">
+              <label>Inspect at <select id="studyPreviewScale"><option value="1280">1280 × 720</option><option value="320" selected>320 × 180</option><option value="160">160 × 90</option></select></label>
+              <button id="toggleStudyExcluded" class="button secondary small" type="button" disabled>Show excluded</button>
+              <button id="restoreStudyParent" class="button secondary small" type="button">Restore parent</button>
+            </div>
           </div>
+          <p id="studySummary" class="study-summary" aria-live="polite"></p>
           <div id="variationResults" class="variation-results" aria-live="polite"></div>
         </section>
         <div class="principle-note">

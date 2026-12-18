@@ -57,8 +57,20 @@ Acceptance: expose preferences as editable constraints; permit deliberate violat
 
 **M5.4 status: implemented foundation; browser acceptance remains in progress.** Family profiles define relationship actions and role labels. The relationship inspector gates actions by the primary/secondary family intersection. Applying a relation creates editable geometry and stable target/group metadata for focus/detail, contextual pair, overall/detail, juxtaposition, repetition, overlap, collision, sequence and contact-strip arrangements. Diagnostics report structural mismatches without producing artistic scores.
 
-**M5.5 next:** perceptual comparison and relationship-aware candidate studies. Preserve authored arrangements as parents; candidates should state which relation they change and why.
+**M5.5 status: implemented foundation; browser acceptance remains in progress.** The atlas creates parented comparison studies in stable seeded order without a composite score or automatic winner. Candidates record exact parameter/layer mutations, family context, preserved source/text/metadata invariants and technical text-fit/safe-margin diagnostics. Relationship studies propose only actions allowed by the primary/secondary family intersection and record the relation, target, before/after geometry and z-order, and reason. The study board supports pin, exclude/reinstate, remix, apply and restore-parent actions, with previews at 1280 × 720, 320 × 180 and 160 × 90. Creator notes remain perceptual observations, separate from technical diagnostics.
 
+
+M5.5 acceptance checks:
+- Candidate sets reproduce from the same parent state and seed, in generation order.
+- No composite artistic quality score or automatic winner rank is presented.
+- Every candidate identifies its parent, family, preserved invariants and exact changed parameters/layers.
+- Relationship studies use the active family/hybrid intersection and preserve source asset and fragment IDs.
+- Repetition requires two instances of the same source asset; locked fragments cannot be rearranged.
+- Relationship alternatives record selected/target IDs, prior/new relation, geometry, z-order and reason.
+- Creator can pin, exclude/reinstate, remix, apply and restore the original parent without discarding the study.
+- Each candidate can be inspected at 1280 × 720, 320 × 180 and 160 × 90.
+- Technical text-fit/safe-margin diagnostics remain separate from creator-authored perceptual notes and relationship observations.
+- Browser interaction and visual acceptance remain a separate release check.
 
 The three editable family profiles live in [FAMILY-PROFILES.md](FAMILY-PROFILES.md) and `assets/family-profiles.js`. Source/material permissions are enforced by M5.2/M5.3, and composition relationship actions are family-gated by M5.4.
 
@@ -127,7 +139,7 @@ Material rules:
 
 ## M9 — Variation Atlas & Evolution
 
-**Status: structural candidate evaluation exists; current typographic-only variation is provisional and must be reworked for family-first variation. No family-aware variation or perceptual acceptance is implemented yet.**
+**Status: M5.5 comparison-study foundation implemented; broader family-aware variation and browser perceptual acceptance remain in progress.** Candidate sets now retain seed order, exact mutation records and parent state. Composite scoring/ranking has been removed; text overflow and safe-margin contact are technical diagnostics, while perceptual observations remain creator-authored.
 
 Purpose: explore meaningful alternatives while preserving creator-declared invariants—not maximise candidate count or produce a universal winner.
 

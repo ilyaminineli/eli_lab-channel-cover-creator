@@ -148,3 +148,16 @@ The relationship inspector applies editable arrangements:
 Operations do not alter the source registry or bake materials into images. Geometry remains independently editable after application. Locked fragments cannot be repositioned; contact-strip requires every image fragment to be unlocked.
 
 Relationship diagnostics are structural observations/constraints, not a quality score. They can report a missing target, a disallowed family relationship, source mismatch for repetition, multiple/no primary roles, expected overlap that no longer intersects, or an ostensibly side-by-side pair that now overlaps substantially. They do not infer the correct reading or universal eye path.
+
+
+## M5.5 — Perceptual comparison and relationship-aware studies
+
+A study captures the current editable composition as its parent. Applying a candidate does not discard the parent or comparison set; the creator can restore the captured arrangement during the session.
+
+Candidate sets retain stable seeded order. The atlas does not sort by a composite score or assign an automatic winner. Each candidate records its parent, active family combination, exact before/after mutations and preserved source identities, fragment IDs, editable text, factual metadata and family selection.
+
+Relationship studies use the M5.4 composition policy. Hybrid studies expose only the intersection of primary and secondary relationship actions. Repetition is offered only for instances sharing one source asset; locked fragments cannot be rearranged. Each relation mutation records the selected and target fragment IDs, previous and proposed relation, position, dimensions, role, z-order, bounded gap/scale/offset and the purpose of the experiment.
+
+The board supports pin, exclude/reinstate, remix, apply and restore-parent. Per-candidate creator notes remain separate from relationship structure diagnostics and technical text-overflow/safe-margin checks. Candidates can be inspected at 1280 × 720, 320 × 180 and 160 × 90; these are inspection conditions, not quality grades. Review prompts include small-scale survival, figure/ground, grouping, hierarchy, balance/tension, material reading and promise/context.
+
+Browser acceptance remains pending; automated checks cover deterministic generation, family intersections, source invariants, mutation records and study actions.

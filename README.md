@@ -12,7 +12,7 @@ The studio is family-first, not template-first. Its three visual families are di
 - **COLLAGE** — authentic fragments, juxtaposition, visible joins, repetition, interruption and material contrast.
 - **DOCUMENT** — genuine documentary images, verified captions, provenance and page/index/contact-sheet logic.
 
-M5.1 stores editable, versioned family profile snapshots in each project. M5.2 enforces family-specific source/material permissions; M5.3 separates original assets from fragment instances; M5.4 adds family-gated composition relationships. Family selection does not automatically restyle existing layers, and hybrid projects record primary and secondary logic.
+M5.1 stores editable, versioned family profile snapshots in each project. M5.2 enforces family-specific source/material permissions; M5.3 separates original assets from fragment instances; M5.4 adds family-gated composition relationships; M5.5 adds parent-preserving comparison studies with relationship-aware candidates and no automatic winner ranking. Family selection does not automatically restyle existing layers, and hybrid projects record primary and secondary logic.
 
 ## Current implementation
 
@@ -21,9 +21,9 @@ M5.1 stores editable, versioned family profile snapshots in each project. M5.2 e
 - Canvas selection, drag positioning, keyboard nudging, numeric geometry and alignment actions.
 - Grid and edge snapping, selected-object guides and text-fit/overflow warnings.
 - Deterministic seeded composition geometry and dark chromatic palettes combining mineral yellow, violet, teal and warm oxide.
-- Candidate-first variations: 4/6/8/12 alternatives, Neighbour/Explore/Remix/Wild modes and scoped mutations. **These controls are not yet family-aware.**
+- Candidate-first studies: 4/6/8/12 alternatives, Neighbour/Explore/Remix/Wild modes, stable seed order, exact mutations, parent restore, pin/exclude/remix/apply and 1280/320/160 inspection. Relationship studies use the active family/hybrid action intersection; no composite score or automatic winner is produced.
 - Role-based typography with Japanese kinsoku wrapping and line-fit checks; semantic roles are optional by family and are not a mandatory headline/translation/credits stack.
-- Existing candidate evaluator is provisional; technical diagnostics are not an artistic quality score.
+- Candidate evaluation reports text overflow and safe-margin contact as technical diagnostics; perceptual judgements remain creator-authored.
 - **M5.1:** Archive Plate, Collage and Document have editable, serialisable profiles; project JSON stores snapshots, primary/secondary family selection, rationale overrides and hybrid notes.
 - Brand spelling is preserved exactly as \`eli_lab\`.
 - Minimal baseline rendering: flat colour fields and no default gradient/glow system.
@@ -89,3 +89,10 @@ The relationship inspector exposes only the actions shared by the active family/
 Arrangements operate on editable fragment frames and z-order. They store target/group/order metadata, preserve original source references and remain adjustable. Repetition requires shared source identity. Contact strips arrange all fragments into a grouped, ordered sequence. Structural diagnostics report relationship inconsistencies without ranking aesthetic quality.
 
 See [docs/FAMILY-PROFILES.md](docs/FAMILY-PROFILES.md) and [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md). M5.5 moves toward relationship-aware comparison, not fixed templates.
+
+
+## M5.5 — Perceptual comparison studies
+
+The current composition is captured as a study parent. Candidates remain in deterministic seed order and record exact changes, family context and preserved source/text/metadata invariants. Relationship candidates use the existing family relationship policy and store before/after geometry and z-order. Pin, exclude/reinstate, remix, apply and restore-parent keep alternatives connected to their original parent.
+
+Each candidate supports manual perceptual notes and inspection at 1280 × 720, 320 × 180 and 160 × 90. Technical text-fit/safe-margin diagnostics and relationship-structure observations are separate. No composite score or automatic winner rank is used. Browser-level acceptance remains pending.
