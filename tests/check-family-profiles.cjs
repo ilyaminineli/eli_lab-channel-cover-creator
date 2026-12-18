@@ -35,6 +35,24 @@ assert.equal(Families.getProfile(model, "archive-plate").source.multiplicity, "o
 assert.equal(Families.getProfile(model, "collage").materials.perFragmentTreatment, true);
 assert.equal(Families.getProfile(model, "document").metadata.requiredInProject.includes("verified-factual-captions"), true);
 
+// Safe-area recommendations are profile data; hybrids use the stricter shared inset.
+assert.equal(Families.getSafeAreaPolicy(model).insetPercent, 6);
+const collageModel = Families.createProjectModel("collage");
+assert.equal(Families.getSafeAreaPolicy(collageModel).insetPercent, 3);
+const documentModel = Families.createProjectModel("document");
+assert.equal(Families.getSafeAreaPolicy(documentModel).insetPercent, 5);
+const archiveCollage = Families.setSecondaryFamily(model, "collage");
+assert.equal(Families.getSafeAreaPolicy(archiveCollage).insetPercent, 6);
+const collageDocument = Families.setSecondaryFamily(collageModel, "document");
+assert.equal(Families.getSafeAreaPolicy(collageDocument).insetPercent, 5);
+const overridden = Families.getSafeAreaPolicy(collageDocument, 2.5);
+assert.equal(overridden.insetPercent, 2.5);
+assert.equal(overridden.isOverride, true);
+assert.equal(overridden.recommendedInsetPercent, 5);
+assert.throws(() => Families.updateProfile(model, "archive-plate", {
+  technical: { safeArea: { insetPercent: 21, rationale: "Invalid." } },
+}), /safe-area guidance/);
+
 // Built-in templates are copied into the project, not shared mutable references.
 const second = Families.createProjectModel("collage");
 model.profiles["archive-plate"].rationale = "Edited for this project.";
@@ -94,10 +112,12 @@ assert.equal(migrated.profiles["archive-plate"].name, "Archive Plate");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const app = fs.readFileSync(path.join(__dirname, "..", "assets", "app.js"), "utf8");
 assert.ok(html.includes('src="assets/family-profiles.js"'));
-for (const id of ["familyPrimary", "familySecondary", "familyRationale", "familyIntent", "familyProfileJson", "applyFamilyProfile"]) {
+for (const id of ["familyPrimary", "familySecondary", "familyRationale", "familyIntent", "familyProfileJson", "applyFamilyProfile", "safeAreaInset", "resetSafeAreaInset", "safeAreaPolicySummary", "safeAreaWarning"]) {
   assert.ok(html.includes('id="' + id + '"'), "Family UI is missing " + id);
 }
 assert.ok(app.includes("CoverFamilies.normalizeProjectModel"));
 assert.ok(app.includes("CoverFamilies.replaceProfile"));
 assert.ok(app.includes("familyProfile: CoverFamilies.createProjectModel"));
+assert.ok(app.includes("CoverFamilies.getSafeAreaPolicy"));
+assert.ok(app.includes("updateSafeAreaDiagnostics"));
 console.log("M5.1 checks passed: three editable family profiles, project snapshots, hybrid metadata, JSON round-trip, validation and legacy migration.");

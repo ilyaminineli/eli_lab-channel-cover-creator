@@ -105,3 +105,8 @@ The export panel offers lossless PNG and quality-adjustable JPEG at 3840 × 2160
 ## M6.2 — Reduced-size inspection and export
 
 The working canvas uses 1280 × 720 composition coordinates. Live 320 × 180 and 160 × 90 proofs render independently from the same composition, without crop or editor selection/grid/snap overlays. The export size selector offers 3840 × 2160, 1280 × 720, 320 × 180 and 160 × 90 for both PNG and JPEG. Size is a delivery choice and does not modify project state. Browser-level small-scale review remains pending.
+
+
+## M6.3 — Family-aware safe-area diagnostics
+
+Family profiles carry editable technical inset guidance: Archive Plate 6%, Collage 3%, Document 5%. A hybrid uses the stricter/larger inset; a project can override it from 0–20% in half-point steps. The live canvas guide and text-bound diagnostic share the same policy. Visible text only is checked: intentional image/background bleed is not flagged, and the editor never auto-moves content or assigns an aesthetic score. Browser-level interaction review remains pending.

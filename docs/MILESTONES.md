@@ -113,9 +113,11 @@ Exit checks:
 
 **M6.2 status: implemented; browser acceptance remains pending.** The working canvas remains 1280 × 720. Live reduced proofs render at exact 320 × 180 and 160 × 90 dimensions from the same 1280 × 720 composition space. They are full-frame, uncropped and exclude editor selection/grid/snap overlays. The editor view's overlays are explicitly distinguished from clean export proofs. PNG and JPEG export can target 3840 × 2160, 1280 × 720, 320 × 180 or 160 × 90; the chosen dimensions are reflected in the filename and status.
 
+**M6.3 status: implemented; browser acceptance remains pending.** Archive Plate recommends a 6% text inset, Collage 3%, and Document 5%. Hybrid projects use the larger inset so the shared safe region respects both family grammars. The project may override the recommendation from 0–20% in half-point steps. A live guide and technical contact report inspect visible text-layer bounds only. Image/background bleed is not treated as a violation, and no layout is automatically moved or scored.
+
 **Remaining M6 work:**
-- M6.3 — Family-aware safe-area diagnostics: configurable safe zones and explicit technical contact warnings without aesthetic scoring.
 - M6.4 — Portable project bundle: project JSON plus original source assets, manifest, integrity hashes and import validation.
+- M6.5 — Batch export: only after portable bundles and per-project export settings are stable.
 - M6.5 — Batch export: only after portable bundles and per-project export settings are stable.
 
 M6.1 acceptance:
@@ -135,6 +137,17 @@ M6.2 acceptance:
 - PNG/JPEG exports use the selected exact dimensions and match the output filename and status.
 - Size selection does not alter project state, layer geometry, source assets or variation parent state.
 - Browser interaction, small-scale perceptual review and cross-browser encoder acceptance remain a release check.
+
+M6.3 acceptance:
+- Archive Plate, Collage and Document carry editable, serialisable technical inset recommendations in their family profiles.
+- Hybrid recommendations use the largest inset among active families.
+- A per-project 0–20% override is saved in project JSON and restored by undo/redo and project load.
+- The visible guide and diagnostic use the same effective inset.
+- Only visible text-layer bounds trigger contact warnings; hidden layers are ignored.
+- Image and background bleed can remain intentional and does not trigger a warning.
+- Variation candidate diagnostics use the same family/hybrid/override policy as the editor.
+- Diagnostics are technical observations only; no layer is auto-moved and no artistic score or winner is generated.
+- Browser interaction and manual visual acceptance remain a release check.
 
 ## M7 — Procedural Vision Engine
 

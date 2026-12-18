@@ -6,6 +6,6 @@
   "scripts": {
     "check:m1": "node --check assets/family-profiles.js && node --check assets/renderer.js && node --check assets/variation.js && node --check assets/app.js && node --check assets/fragments.js && node tests/check-m1.cjs && node tests/check-variation.cjs && node tests/check-family-profiles.cjs && node tests/check-family-materials.cjs && node tests/check-fragments.cjs && node tests/check-relationships.cjs && node tests/check-studies.cjs",
     "test": "npm run check:m1 && npm run check:m6",
-    "check:m6": "node --check assets/app.js && node tests/check-export.cjs"
+    "check:m6": "node --check assets/app.js && node tests/check-export.cjs && node tests/check-safe-area.cjs"
   }
 }

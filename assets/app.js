@@ -544,7 +544,7 @@
     );
     $("safeAreaGuide").style.inset = insetPercent + "%";
     $("safeAreaGuideLabel").textContent =
-      "SAFE AREA / " + (100 - insetPercent * 2).toFixed(1).replace(/\\.0$/, "") + "%";
+      "SAFE AREA / " + (100 - insetPercent * 2).toFixed(1).replace(/\.0$/, "") + "%";
     const insetInput = $("safeAreaInset");
     if (document.activeElement !== insetInput) insetInput.value = insetPercent;
     $("resetSafeAreaInset").disabled = !policy.isOverride;
@@ -1486,6 +1486,7 @@
       }
       pushHistory();
       state.safeAreaInsetPercent = Math.round(value * 2) / 2;
+      event.target.value = state.safeAreaInsetPercent;
       render();
     });
     $("resetSafeAreaInset").addEventListener("click", () => {
