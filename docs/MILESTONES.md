@@ -1,10 +1,10 @@
 # Project milestones
 
-The following roadmap preserves the original M1–M6 priorities and expands the procedural direction through M13. Status reflects the current repository state, not intended future features.
+This roadmap preserves the original M0–M13 structure. The active creative direction is family-first: ARCHIVE PLATE, COLLAGE and DOCUMENT are distinct material grammars grounded in THE UNFIXED / M4. Implementation status describes what exists in code; a documented direction is not considered implemented until its controls, persistence and acceptance checks work.
 
 ## M0 — Browser Studio Foundation
 
-**Status: implemented; basic checks pass.** Static web application, serialisable state, local image import, preview/export renderer, initial layouts and procedural textures.
+**Status: implemented; basic checks pass.** Static web application, serialisable state, local image import, shared preview/export renderer, initial layout and procedural rendering foundations.
 
 Exit checks: local launch, preview/export parity, JSON round-trip, no mandatory service dependency.
 
@@ -13,7 +13,6 @@ Exit checks: local launch, preview/export parity, JSON round-trip, no mandatory 
 **Status: implemented foundation; visual/browser acceptance remains in progress.**
 
 Deliverables:
-
 - Normalized 1280 × 720 coordinates.
 - Independent layer objects with stable IDs, type, bounds, transforms, opacity, visibility, lock and editable state.
 - Layer list, selection, z-order, visibility and lock controls.
@@ -27,45 +26,109 @@ Acceptance still needed: browser-level interaction tests; preview/export pixel c
 
 ## M2 — Typography Laboratory
 
-**Status: implemented foundation; browser acceptance remains in progress.** Three semantic roles (Display, Supporting, Details) have independent Japanese-capable font-family fallbacks; four curated rhythms (Balanced, Open, Compressed, Offbeat) control hierarchy, weight, tracking, leading and supporting-text offset. Mixed Japanese/Latin wrapping uses grapheme and word segmentation, kinsoku line-start/line-end rules, role-specific line limits and auto-fit/overflow reporting. The Japanese reference title retains a single-line default. Remaining: real-browser font metrics, font-loading fallback tests, optical alignment review and saved type systems.
+**Status: implemented foundation; browser acceptance remains in progress.** Three semantic roles (Display, Supporting, Details) have independent Japanese-capable font-family fallbacks; four curated rhythms (Balanced, Open, Compressed, Offbeat) control hierarchy, weight, tracking, leading and supporting-text offset. Mixed Japanese/Latin wrapping uses grapheme and word segmentation, kinsoku line-start/line-end rules, role-specific line limits and auto-fit/overflow reporting.
 
-Font choices use local/system stacks with Japanese-capable fallbacks; no remote font download or bundled font dependency is required. The variation engine explores complementary role combinations and rhythm families rather than exposing a manual typesetting panel.
+Remaining: real-browser font metrics, font-loading fallback tests, optical alignment review, role optionality per family, and saved family-aware type systems. Display/Supporting/Details are semantic roles, not a mandatory title stack. The cover title, translation and credit line may be omitted or rearranged when the artwork calls for it.
 
 ## M3 — Image Laboratory
 
 Multiple image layers, non-destructive crop/transform, focal point, alpha masks, frame geometry, colour adjustments, blending and reusable local assets.
 
+Family-aware requirements:
+- Preserve source files and their provenance.
+- Store reversible crop/tonal/image-treatment parameters.
+- Keep the original source available beside derived previews.
+- Permit one image, selected details, contact strips and multiple fragments as distinct source relations.
+- Do not reconstruct missing documentary or subject content.
+
 ## M4 — Visual Grammar
 
-Hierarchy, spacing, negative-space rules, density, contrast, asymmetry, geometric and organic vocabularies, editable composition constraints and visual audit tools.
+Hierarchy, grouping, figure/ground, contour completion, overlap, depth cues, cue conflict, framing, negative space, density, contrast, asymmetry, interruption and contextual reading.
 
-## M5 — eli_lab Presets
+Acceptance: expose preferences as editable constraints; permit deliberate violations; distinguish technical failures from perceptual trade-offs; avoid universal eye-path or cultural-reading assumptions.
 
-Named editable plates, separate style components, image/text replacement, versioning, duplication, comparison and restore.
+## M5 — eli_lab Visual Families & Style DNA
+
+**Direction established; editor family profiles and presets are not yet implemented.**
+
+The three families are:
+- **ARCHIVE PLATE:** genuine source fragment; source fidelity; purposeful plate geometry; sparse editable annotation; room for negative space; no invented archive marks or routine image distress.
+- **COLLAGE:** source-faithful fragments; juxtaposition, repetition, interruption, visible joins and material contrast; density ranges from sparse to crowded; roughness is purposeful rather than decorative.
+- **DOCUMENT:** genuine documentary evidence; accurate captions and provenance; conservative image treatment; page/index/contact-sheet organisation; no invented facts or fake institutional styling.
+
+Family is a starting material grammar, not a rigid layout, palette, mood or emotional register. Hybrid work is allowed, named and reversible. Each profile must record source rules, composition relations, typography optionality, palette relationships, permitted materials, factual locks, mutation ranges and examples.
+
+Exit checks:
+- Creator can select and switch families without losing layers or source assets.
+- Each family stores its own material and mutation permissions.
+- No family silently applies treatments forbidden by its source/factual rules.
+- A hybrid records primary and secondary logic.
+- Existing projects migrate without being destructively restyled.
 
 ## M6 — Production & Export
 
-**Status: 4K YouTube video-thumbnail export implemented.** The editor previews at 1280 × 720 and exports 3840 × 2160 PNG, waits for fonts, and warns if the PNG exceeds the 50 MB desktop upload limit. Remaining M6 work: JPG export/quality control, batch export, safe-area audit and portable bundles.
+**Status: 4K YouTube thumbnail export implemented.** The editor previews at 1280 × 720 and exports 3840 × 2160 PNG, waits for fonts, and warns if PNG exceeds the 50 MB desktop upload limit.
+
+Remaining: JPG export/quality control, batch export, family-aware safe-area diagnostics and portable bundles. Reduced-size previews must include 320 × 180 and 160 × 90, with the exact scale and rendering conditions recorded.
 
 ## M7 — Procedural Vision Engine
 
-Seeded vector/flow fields, contours, cellular/Voronoi partitions, layered noise, orbits, fractures, lattices, ribbons, particles, interference and text-protection/exclusion zones. Canvas 2D first; GPU only after profiling.
+Seeded vector/flow fields, contours, cellular/Voronoi partitions, layered noise, orbits, fractures, lattices, ribbons, particles, interference and text-protection/exclusion zones.
+
+Family-aware requirements:
+- Generators are available as mechanisms, not automatically activated styling.
+- Every field has source, seed, scale, intensity, direction, falloff and masks.
+- Preserve/exclude zones can be hard locks or soft preferences.
+- Geometry and surface treatments remain separate, non-destructive passes.
+- A generator must explain what relation it explores: grouping, rhythm, depth, contour, interruption, density or similar.
+- Canvas 2D first; GPU only after profiling.
 
 ## M8 — Material & Signal Laboratory
 
+**Direction established; actual source-faithful material stacks remain to be implemented and accepted.**
+
 Non-destructive paper, ink, toner, photocopy, halftone, film grain, dust, scratches, gate weave, scanlines, sampling, compression and registration treatments. Geometry and material remain independent.
+
+Material rules:
+- ARCHIVE PLATE: preserve source surface; no default grain, border, bloom, sharpening or colour grade.
+- COLLAGE: per-fragment material treatment; seams, paper, print, scan and registration can remain visible when they explain assembly.
+- DOCUMENT: retain documentary source appearance; use captions and page structure instead of artificial distress.
+- All families: label procedural simulation as simulation; never claim generated texture is physical provenance.
 
 ## M9 — Variation Atlas & Evolution
 
-**Status: structural candidate evaluation implemented; visual acceptance remains in progress.** Candidate generation creates typographic composition studies that alter title/supporting block width, position, alignment, rhythm and spacing—not only font-family pairings. Six arrangements are explored: Anchored, Offset, Stacked, Counterpoint, Centered and Loose.
+**Status: structural candidate evaluation exists; current typographic-only variation is provisional and must be reworked for family-first variation. No family-aware variation or perceptual acceptance is implemented yet.**
 
-Each candidate is measured using the browser's loaded font metrics. The evaluator scores fit/overflow, hierarchy, vertical rhythm, safe margins and text density, then adds pairwise structural distinctiveness and ranks the set. Candidate cards expose the quality breakdown and short diagnostic notes. Typography-only generation deliberately cycles through arrangement families so the set does not collapse into near-identical font swaps.
+Purpose: explore meaningful alternatives while preserving creator-declared invariants—not maximise candidate count or produce a universal winner.
 
-Remaining: human visual review at full and thumbnail scale, perceptual judgement beyond geometric proxies, candidate pin/lock controls, set comparison and recombination/history. Scores are decision support, not an automatic definition of good design.
+Each variation declares:
+- **Preserve:** source assets, text, factual metadata, primary family or individual layer/material locks.
+- **Vary:** the chosen parameters and bounded mutation ranges.
+- **Explore:** an explicit departure, controlled violation or secondary-family logic invited by the creator.
+
+Modes:
+- **Neighbour:** small local changes within the chosen family.
+- **Explore:** meaningful alternatives across one or two relations.
+- **Remix:** recombine chosen parts while respecting locks.
+- **Wild:** stronger changes, collisions, asymmetry, cue conflict and controlled rudeness; never permission to falsify documentary content or erase source provenance.
+
+Candidate sets must record seed, parent, family, changed groups and a human-readable mutation summary. They must not overwrite their source.
+
+Existing text geometry checks remain useful as **diagnostics**: fit/overflow, line limits, safe-area contact and actual rendered contrast. Pairwise structural difference may help users avoid redundant candidates. Neither becomes a composite artistic quality score or automatic ranking. Present candidates as a comparison board in stable seed order unless the creator chooses another order. Report technical failures separately from perceptual observations.
+
+Perceptual review includes small-scale survival, figure/ground, grouping, hierarchy, balance/tension, material reading and promise/context. No single metric predicts an eye path, satisfaction or virality.
+
+Exit checks:
+- Same seed and source state reproduce the same set.
+- All locked parameters remain unchanged.
+- Each candidate shows its exact mutations and family.
+- The creator can pin, exclude, apply, remix and restore without losing the parent.
+- No hidden automatic quality winner.
+- Every candidate can be inspected at 1280 × 720, 320 × 180 and 160 × 90.
 
 ## M10 — Metadata & Editorial Context
 
-YouTube URL parsing; optional YouTube Data API; oEmbed fallback; metadata provenance and snapshots; separate full platform title from designed cover copy; API key excluded from project files.
+YouTube URL parsing; optional YouTube Data API; oEmbed fallback; metadata provenance and snapshots; separate full platform title from designed cover copy; API key excluded from project files. Metadata must not be fabricated or automatically rendered merely because a field exists.
 
 ## M11 — Project Library & Provenance
 
@@ -75,21 +138,23 @@ IndexedDB/local project library, search, tags, collections, asset integrity chec
 
 Unit and visual-regression tests, Unicode/font/export/browser checks, keyboard accessibility, focus, reduced motion, responsive layout, large-image profiling and recoverable errors.
 
+Evaluation controls must distinguish technical validation, perceptual observation and artistic judgement.
+
 ## M13 — Series & Batch Studio
 
-Series from plates, batch metadata/title ingestion, per-item images and overrides, contact sheets, selected/all export and series consistency checks.
+Series from plates, batch metadata/title ingestion, per-item images and overrides, contact sheets, selected/all export and series consistency checks. Consistency means coherent provenance and editorial relationships, not identical cover layouts.
 
 ## Dependencies
 
 - M1 is the structural prerequisite for M2–M9.
-- M2 typography refinement and M9 candidate generation are the active creative priorities; M9 expands as M7/M8 parameter groups become available.
-- M2 and M3 can progress independently after the layer model stabilizes.
-- M4 informs M5, M7 and M8.
-- M6 must be hardened against the M1–M5 model.
-- The first M9 pass uses the stable M1 layer model and existing layout/palette/type/material parameters; deeper field and material variation expands as M7/M8 mature.
+- M2 typography and M9 variation are active technical work, but family-first M5 and M4's perceptual grammar now govern the next creative implementation.
+- M3 image provenance and non-destructive transformations underpin all three families.
+- M4 informs M5, M7, M8 and M9.
+- M5 must precede family-aware M7–M9 behavior.
+- M6 export hardening applies to all families.
 - M10 remains separate from rendering.
-- M11 consolidates persistence introduced earlier.
+- M11 consolidates persistence and provenance.
 - M12 is continuous and a release gate.
-- M13 depends on stable plates, metadata mapping, persistence and batch export.
+- M13 depends on stable families, metadata mapping, persistence and batch export.
 
-Milestones are complete only when implementation, acceptance checks and limitations are recorded. A mock-up or a control without behaviour is not completion.
+Milestones are complete only when implementation, acceptance checks and limitations are recorded. A mock-up, a document-only direction, or a control without behaviour is not completion.
