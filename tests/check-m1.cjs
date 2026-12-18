@@ -268,7 +268,9 @@ assert.ok(!rendererSource.includes("createLinearGradient"));
 assert.ok(!rendererSource.includes("createRadialGradient"));
 assert.ok(!stylesSource.includes("gradient("));
 assert.ok(app.includes('layer.name = "Artwork"'));
-assert.ok(app.includes('output.width = CoverRenderer.WIDTH * 3'));
+assert.ok(app.includes("function getExportDimensions()"));
+assert.ok(app.includes("output.width = dimensions.width"));
+assert.ok(app.includes("output.height = dimensions.height"));
 
 console.log(
   `M1 checks passed: ${first.length} deterministic layers, JSON round-trip, hit-testing, CJK text fitting, overflow warning, dark Unfixed palette and real video metadata.`,
