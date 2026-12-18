@@ -1145,12 +1145,13 @@
       $("status").textContent="ADD AN IMAGE TO VARY IMAGE TREATMENT"; return;
     }
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-    const metrics=document.createElement("canvas").getContext("2d");
+    const metricsCanvas = document.createElement("canvas");
+    const metricsContext = metricsCanvas.getContext("2d");
     const parentState=snapshot(),selected=getSelectedImageLayer();
     try {
       variationCandidates=CoverVariation.generateCandidates(state,{
         count:Number($("variationCount").value||6),mode:$("variationMode").value,scope,
-        strength:Number($("variationStrength").value||.45),context:metrics,
+        strength:Number($("variationStrength").value||.45),context: metricsContext,
         selectedId:selected?selected.id:undefined,targetId:selected?(selected.relationTargetId||undefined):undefined,
       });
     } catch(error) {
