@@ -326,6 +326,14 @@
       migrated.layers = CoverRenderer.createDefaultLayers(migrated);
     }
     migrated.layers = CoverRenderer.normalizeLayers(migrated.layers);
+    migrated.layers = migrated.layers.filter(
+      (layer) => !["marker", "specimen-label"].includes(layer.id),
+    );
+    migrated.layers.forEach((layer) => {
+      if (["image-source", "image-placeholder"].includes(layer.id))
+        layer.name = "Artwork";
+    });
+    delete migrated.marker;
     if (!migrated.layers.some((layer) => layer.id === "title")) {
       migrated.layers = CoverRenderer.createDefaultLayers(migrated);
     }

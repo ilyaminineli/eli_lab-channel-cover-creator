@@ -224,6 +224,9 @@ assert.ok(!html.includes("Index / marker"));
 assert.ok(!rendererSource.includes("FIG. 01 / SOURCE IMAGE"));
 assert.ok(!rendererSource.includes("IMAGE / SOURCE FIELD"));
 assert.ok(app.includes("generateVariationSet"));
+assert.ok(app.includes('!["marker", "specimen-label"].includes(layer.id)'));
+assert.ok(app.includes("delete migrated.marker"));
+assert.ok(app.includes('layer.name = "Artwork"'));
 assert.ok(app.includes('output.width = CoverRenderer.WIDTH * 3'));
 
 console.log(
