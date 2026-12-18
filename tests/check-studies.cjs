@@ -38,8 +38,9 @@ for(const candidate of first){
  assert.ok(["focus-detail","contextual-pair","juxtaposition"].includes(change.action));
  assert.ok(change.from&&change.to&&change.from.zOrder!==undefined&&change.to.zOrder!==undefined);
  assert.ok(Array.isArray(change.changedFragments)&&change.reason.length>20);
- assert.deepEqual(Fragments.getImageLayers(candidate.state.layers).map(layer=>[layer.id,layer.sourceId]),
-  Fragments.getImageLayers(base.layers).map(layer=>[layer.id,layer.sourceId]));
+ assert.deepEqual(Fragments.getImageLayers(candidate.state.layers).map(layer=>[layer.id,layer.sourceId]).sort((a,b)=>a[0].localeCompare(b[0])),
+  Fragments.getImageLayers(base.layers).map(layer=>[layer.id,layer.sourceId]).sort((a,b)=>a[0].localeCompare(b[0])),
+  "Reordering for z-order must not change the fragment/source identity set");
  assert.equal(candidate.state.title,base.title);assert.equal(candidate.state.subtitle,base.subtitle);
  assert.deepEqual(candidate.state.metadata,base.metadata);assert.equal(candidate.state.familyProfile.primaryFamily,"archive-plate");
 }
