@@ -51,6 +51,7 @@
       materials: {
         permittedTreatments: ["source-preserving-tonal-map", "threshold-study", "reversible-crop", "restrained-registration"],
         sourceImageTreatments: ["photo", "mono"],
+        fragmentMaterials: ["source"],
         allowSourceContrast: true,
         overlayTextures: ["none"],
         imageFits: ["cover", "contain"],
@@ -132,6 +133,7 @@
       materials: {
         permittedTreatments: ["per-fragment-tonal-treatment", "paper-edge", "ink-overprint", "photocopy", "scan-boundary", "registration-shift", "source-specific-grain"],
         sourceImageTreatments: ["photo", "mono", "duotone", "invert"],
+        fragmentMaterials: ["source", "photocopy", "grain"],
         allowSourceContrast: true,
         overlayTextures: ["none"],
         imageFits: ["cover", "contain"],
@@ -213,6 +215,7 @@
       materials: {
         permittedTreatments: ["reversible-crop", "source-faithful-resize", "caption-panel", "page-grid"],
         sourceImageTreatments: ["photo"],
+        fragmentMaterials: ["source"],
         allowSourceContrast: false,
         overlayTextures: ["none"],
         imageFits: ["contain", "cover"],
@@ -382,6 +385,7 @@
 
   const SUPPORTED_IMAGE_TREATMENTS = ["photo", "mono", "duotone", "invert"];
   const SUPPORTED_OVERLAY_TEXTURES = ["none", "grain", "grid", "lines"];
+  const SUPPORTED_FRAGMENT_MATERIALS = ["source", "photocopy", "grain"];
   const SUPPORTED_IMAGE_FITS = ["cover", "contain"];
   const SUPPORTED_SOURCE_KINDS = [
     "unclassified", "video-frame", "creator-artwork", "photograph", "scan",
@@ -410,6 +414,10 @@
     const allowedOverlayTextures = intersection(materials.map((item) =>
       Array.isArray(item.overlayTextures) ? item.overlayTextures : ["none"]
     ));
+    const allowedFragmentMaterials = intersection(materials.map((item) =>
+      Array.isArray(item.fragmentMaterials) ? item.fragmentMaterials : ["source"]
+    ));
+    const perFragmentTreatment = materials.every((item) => item.perFragmentTreatment === true);
     const allowedImageFits = intersection(materials.map((item) =>
       Array.isArray(item.imageFits) ? item.imageFits : ["contain"]
     ));
@@ -421,6 +429,8 @@
     return {
       families: familyIds,
       allowedImageTreatments: overrideActive ? SUPPORTED_IMAGE_TREATMENTS.slice() : allowedImageTreatments,
+      allowedFragmentMaterials: overrideActive ? SUPPORTED_FRAGMENT_MATERIALS.slice() : allowedFragmentMaterials,
+      perFragmentTreatment: overrideActive || perFragmentTreatment,
       allowedOverlayTextures: overrideActive ? SUPPORTED_OVERLAY_TEXTURES.slice() : allowedOverlayTextures,
       allowedImageFits: overrideActive ? SUPPORTED_IMAGE_FITS.slice() : allowedImageFits,
       allowedSourceKinds: overrideActive ? SUPPORTED_SOURCE_KINDS.slice(1) : allowedSourceKinds,
@@ -480,6 +490,7 @@
     SUPPORTED_IMAGE_TREATMENTS: SUPPORTED_IMAGE_TREATMENTS.slice(),
     SUPPORTED_OVERLAY_TEXTURES: SUPPORTED_OVERLAY_TEXTURES.slice(),
     SUPPORTED_IMAGE_FITS: SUPPORTED_IMAGE_FITS.slice(),
+    SUPPORTED_FRAGMENT_MATERIALS: SUPPORTED_FRAGMENT_MATERIALS.slice(),
     SUPPORTED_SOURCE_KINDS: SUPPORTED_SOURCE_KINDS.slice(),
     getEffectiveMaterialPolicy,
     createSourceRecord,

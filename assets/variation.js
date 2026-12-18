@@ -18,7 +18,7 @@
   };
   function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
   function cleanState(source) {
-    const { image, colors, ...serializable } = source;
+    const { image, loadedImages, colors, materialPolicy, ...serializable } = source;
     return CoverRenderer.clone(serializable);
   }
   function pick(random, values, current) {
@@ -274,7 +274,34 @@
       } else {
         candidate.typeComposition = source.typeComposition || "anchored";
       }
+      const existingImageLayers = (source.layers || [])
+        .filter((layer) => layer && layer.type === "image")
+        .map((layer) => CoverRenderer.clone(layer));
       candidate.layers = CoverRenderer.createDefaultLayers(candidate);
+      if (existingImageLayers.length) {
+        const placeholderIndex = candidate.layers.findIndex((layer) =>
+          layer.id === "image-source" || layer.id === "image-placeholder",
+        );
+        if (placeholderIndex >= 0) {
+          candidate.layers.splice(placeholderIndex, 1, ...existingImageLayers);
+        }
+      }
+      if (changes.includes("image")) {
+        const imageLayers = candidate.layers.filter((layer) => layer.type === "image");
+        const profileModel = source.familyProfile || {};
+        const ids = [profileModel.primaryFamily, profileModel.secondaryFamily].filter(Boolean);
+        const perFragment = ids.length > 0 && ids.every((id) =>
+          profileModel.profiles && profileModel.profiles[id] &&
+          profileModel.profiles[id].materials && profileModel.profiles[id].materials.perFragmentTreatment === true
+        );
+        const targets = perFragment ? imageLayers.slice(0, 1) : imageLayers;
+        targets.forEach((layer) => {
+          layer.imageTreatment = candidate.imageTreatment || layer.imageTreatment;
+          layer.imageScale = candidate.imageScale ?? layer.imageScale;
+          layer.imageX = candidate.imageX ?? layer.imageX;
+          layer.imageY = candidate.imageY ?? layer.imageY;
+        });
+      }
       applyTypeComposition(candidate.layers, candidate.typeComposition);
       applyMicroCompositionOffset(candidate.layers, candidate.microCompositionOffset);
       delete candidate.microCompositionOffset;

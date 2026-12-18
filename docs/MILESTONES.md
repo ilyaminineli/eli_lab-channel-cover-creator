@@ -53,7 +53,9 @@ Acceptance: expose preferences as editable constraints; permit deliberate violat
 
 **M5.2 status: implemented foundation; browser acceptance remains in progress.** Family profiles govern accepted source-kind declarations, image-filter permissions, contrast, image fitting and texture overlays. Hybrid permissions use intersection. Original image bytes remain embedded and unmodified; per-layer source records retain file metadata and provenance notes. Material overrides require a recorded reason.
 
-**M5.3 next:** extend the policy model to multiple source fragments and per-fragment material passes; do not substitute a global collage texture for per-fragment treatment.
+**M5.3 status: implemented foundation; browser acceptance remains in progress.** Source assets are stored once with provenance and can be referenced by multiple editable fragment layers. Multi-file import, independent transforms/crops, role and notes, duplication/removal, per-fragment Collage filters and source-specific grain/photocopy simulations are implemented. Variations preserve the full source-fragment set.
+
+**M5.4 next:** family-aware composition relationships and fragment arrangement studies (dominant/supporting/detail, sequence, juxtaposition, repetition, overlap and collision) with perceptual comparison, not automatic layout presets.
 
 
 The three family profile definitions live in [FAMILY-PROFILES.md](FAMILY-PROFILES.md) and `assets/family-profiles.js`. Their full material/source schemas and mutation ranges are serialised in the project; enforcement is deliberately deferred to M5.2/M5.3.
@@ -72,6 +74,13 @@ Exit checks:
 - Legacy projects migrate to Archive Plate metadata without rebuilding layers.
 - Creator can select and switch families without losing layers or source assets.
 - Each family stores and enforces source/material permissions.
+- Source assets and fragment instances have separate stable IDs; duplicates share one source asset.
+- Multi-file import creates distinct source assets and provenance records.
+- Each fragment has independent framing, position, role and note.
+- Collage supports per-fragment material filters and clipped, seeded grain simulation.
+- Archive Plate and Document retain shared/source-preserving material policy.
+- Removing a fragment preserves a source while any instance still references it.
+- Project migration and variation candidates preserve all source and fragment references.
 - Forbidden treatments are suspended at render time without deleting saved settings or mutating the source.
 - Global textures are unavailable where the renderer cannot apply them per fragment.
 - Material-rule overrides require a recorded reason and remain reversible.

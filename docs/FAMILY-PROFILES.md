@@ -118,3 +118,8 @@ A creator can request an override, but it becomes active only when its reason co
 ### Legacy projects
 
 Old projects keep existing filter, contrast and texture choices. When a legacy project uses a non-neutral material setting and has no override record, migration marks that choice as an override and records that it needs review. New projects start without a global texture overlay. This avoids silently damaging old compositions while making the departure visible.
+
+
+## M5.3 — Fragment instances
+
+A source asset and a fragment instance are different objects. The source registry retains the original data URL and source record once. Every image layer refers to it with `sourceId`. Duplicates share the same source asset but have independent transforms, crop, role, note, layer order and—under Collage—material settings. The project stores both the asset registry and the fragment layer instances; decoded Image objects remain runtime-only.

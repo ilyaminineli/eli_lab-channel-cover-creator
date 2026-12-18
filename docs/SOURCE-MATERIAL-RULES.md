@@ -47,3 +47,29 @@ The override checkbox alone is insufficient. It becomes active only when the rea
 ## Backward compatibility
 
 Projects created before M5.2 retain their saved treatment, contrast and texture settings. When those settings depart from the new family policy and the project has no previous override field, migration records them as a legacy override with a review note. New projects default to no global texture overlay. Projects without recorded source-file details receive an `unrecorded-legacy` source record; missing metadata is never guessed.
+
+
+## M5.3 — Multiple fragments and per-fragment materials
+
+The editor separates **source assets** from **fragment instances**. A source asset stores one embedded original and its provenance record. One or more fragment layers reference it using a stable `sourceId`. Duplicating a fragment creates a new editable instance that shares the same asset; it does not duplicate or alter original bytes.
+
+Each fragment stores its own stable layer ID, role (primary/supporting/detail/repeated), note, position, dimensions, scale, focal position, fit and crop viewport. Where the active family permits, it also stores image treatment, contrast and a surface simulation. Fragments remain ordinary editable layers: they can be selected on the canvas or in the layer list, moved, reordered, duplicated and removed.
+
+Multiple local image files can be imported in one action. Each creates an independent source asset and fragment instance. Project JSON stores each original data URL once in the source registry and stores layer references separately. Decoded runtime images are rebuilt on load and are not serialised.
+
+### Per-fragment material rules
+
+- **Collage:** each fragment can independently select Source, Photocopy simulation or Source-specific grain simulation, subject to the existing image-filter/contrast rules. Grain is seeded and clipped to that fragment's visible source-image rectangle. Photocopy is a labelled renderer-filter simulation.
+- **Archive Plate:** source material treatment remains consistent across image fragments. Framing and position are independently editable; filter and contrast are shared.
+- **Document:** source-only appearance and locked contrast remain enforced; factual/source fidelity is not weakened by duplicating or rearranging evidence fragments.
+- **Hybrid:** permissions remain the intersection of active profiles. Collage + Document therefore does not gain per-fragment material departures.
+
+These are renderer simulations, not claims of physical paper, toner or film provenance. Source pixels remain untouched.
+
+### Candidate preservation
+
+The existing variation path carries all image fragment layers and asset references into a candidate rather than rebuilding a single placeholder image. This is a preservation fix, not family-aware variation; it does not yet propose fragment mutations or evaluate collage relationships.
+
+### Migration
+
+A legacy single `imageData` project migrates to one source asset and one fragment reference. The original source record and image-layer ID are retained. New project snapshots store originals once under `imageSources`; the legacy top-level `imageData` alias is reconstructed on load for compatibility. Unreferenced assets are pruned only after their final fragment instance is removed.

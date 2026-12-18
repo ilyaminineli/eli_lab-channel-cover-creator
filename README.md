@@ -46,9 +46,9 @@ npm test
 
 ## Development
 
-Family profiles are data, not preset layouts. M5.1 provides profile selection, editing and project snapshots without automatically changing an existing composition. M5.2 will introduce family-specific source/material permissions, and M5.3 will connect those permissions to composition controls.
+Family profiles are data, not preset layouts. M5.1 provides profile selection and project snapshots. M5.2 enforces source/material permissions. M5.3 separates original source assets from independently editable fragment instances and enables per-fragment Collage material simulations.
 
-See [docs/FAMILY-PROFILES.md](docs/FAMILY-PROFILES.md), [docs/MILESTONES.md](docs/MILESTONES.md), [docs/PROCEDURAL-VISION.md](docs/PROCEDURAL-VISION.md), and [docs/METADATA.md](docs/METADATA.md).
+See [docs/FAMILY-PROFILES.md](docs/FAMILY-PROFILES.md), [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md), [docs/MILESTONES.md](docs/MILESTONES.md), [docs/PROCEDURAL-VISION.md](docs/PROCEDURAL-VISION.md), and [docs/METADATA.md](docs/METADATA.md).
 
 
 ## M5.2 — Source and material rules
@@ -63,3 +63,17 @@ The imported source remains embedded in its original form. Per-layer source reco
 - Legacy material choices are preserved and explicitly marked for review.
 
 See [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md). M5.3 will extend the same policy model to multiple fragments and per-fragment material passes.
+
+
+## M5.3 — Multiple fragments and per-fragment materials
+
+- Multi-file local import with stable source IDs and per-source provenance.
+- Independent fragment layers with crop, fit, scale, focal position, role, note and z-order.
+- Duplicate creates a new editable fragment instance referencing the same original asset.
+- Removing a fragment prunes its source only after the last instance is gone.
+- Collage supports independent Source / Photocopy simulation / Source-specific grain simulation per fragment. All effects are reversible renderer passes.
+- Archive Plate and Document retain shared/source-preserving material policies.
+- Variation candidates preserve all source fragments and their references.
+- Project JSON stores each original once under `imageSources`; decoded images are loaded at runtime.
+
+See [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md). M5.4 addresses family-aware fragment relationships and composition studies.

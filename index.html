@@ -11,6 +11,7 @@
     <title>eli_lab — Channel Cover Creator</title>
     <link rel="stylesheet" href="assets/styles.css" />
     <script src="assets/family-profiles.js" defer></script>
+    <script src="assets/fragments.js" defer></script>
     <script src="assets/renderer.js" defer></script>
     <script src="assets/variation.js" defer></script>
     <script src="assets/app.js" defer></script>
@@ -105,17 +106,19 @@
             <h2>Image</h2>
           </div>
           <label class="upload-button" for="imageInput"
-            >＋ Add image
-            <small>Local file · stays in this browser</small></label
+            >＋ Add image / fragments
+            <small>Select multiple local files; originals stay embedded in this project</small></label
           ><input
             id="imageInput"
             class="visually-hidden"
             type="file"
             accept="image/*"
+            multiple
           />
           <div class="button-row">
-            <button id="removeImage" class="button secondary">Remove</button
-            ><button id="fitImage" class="button secondary">Fit image</button>
+            <button id="removeImage" class="button secondary">Remove selected</button
+            ><button id="duplicateFragment" class="button secondary">Duplicate fragment</button
+            ><button id="fitImage" class="button secondary">Fit selected</button>
           </div>
           <label
             >Image scale <output id="imageScaleValue">1.00×</output
@@ -162,6 +165,26 @@
             </select></label>
             <p id="sourceKindHint" class="hint">Source category is declared by the creator, never inferred from pixels.</p>
             <label>Source / provenance note<textarea id="sourceNote" rows="2" maxlength="800" placeholder="Where did this image come from? What does it document?"></textarea></label>
+          </div>
+          <div class="fragment-panel">
+            <p class="source-kicker">FRAGMENT INSTANCE / INDEPENDENT COMPOSITION</p>
+            <p id="fragmentSelectionSummary" class="source-integrity">NO FRAGMENTS</p>
+            <label>Fragment role<select id="fragmentRole">
+              <option value="primary">Primary</option>
+              <option value="supporting">Supporting</option>
+              <option value="detail">Detail</option>
+              <option value="repeated">Repeated / motif</option>
+            </select></label>
+            <label>Fragment note<textarea id="fragmentNote" rows="2" maxlength="500" placeholder="What does this fragment contribute to the composition?"></textarea></label>
+            <label>Per-fragment material<select id="fragmentMaterial">
+              <option value="source">Source / unchanged</option>
+              <option value="photocopy">Photocopy simulation</option>
+              <option value="grain">Source-specific grain simulation</option>
+            </select></label>
+            <label>Material strength <output id="fragmentMaterialStrengthValue">0.28</output>
+              <input id="fragmentMaterialStrength" type="range" min="0" max="1" step="0.01" value="0.28" />
+            </label>
+            <p id="fragmentMaterialHint" class="hint">Per-fragment material simulations are clipped to the selected source area and remain reversible.</p>
           </div>
         </section>
         <section class="control-section family-section" aria-labelledby="familyHeading">

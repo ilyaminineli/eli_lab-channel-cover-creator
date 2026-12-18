@@ -71,6 +71,11 @@
     contrast: 1,
     seed: 4172,
     imageData: null,
+    imageSources: {},
+    loadedImages: {},
+    primarySourceId: null,
+    nextAssetNumber: 1,
+    nextFragmentNumber: 1,
     metadata: DEFAULT_METADATA,
   };
 
@@ -79,6 +84,8 @@
     familyProfile: CoverFamilies.createProjectModel("archive-plate"),
     metadata: { ...DEFAULT_METADATA },
     image: null,
+    imageSources: {},
+    loadedImages: {},
     layers: [],
     selectedLayerId: "title",
   };
@@ -116,7 +123,8 @@
   };
 
   function snapshot() {
-    const { image, colors, materialPolicy, ...serializable } = state;
+    const { image, loadedImages, colors, materialPolicy, ...serializable } = state;
+    if (serializable.imageSources && Object.keys(serializable.imageSources).length) delete serializable.imageData;
     return CoverRenderer.clone(serializable);
   }
 
@@ -159,6 +167,64 @@
     return getLayer(state.selectedLayerId);
   }
 
+  function getSelectedImageLayer() {
+    return CoverFragments.getSelectedImageLayer(state.layers, state.selectedLayerId);
+  }
+
+  function getImageLayers() {
+    return CoverFragments.getImageLayers(state.layers);
+  }
+
+  function getSourceAsset(layer) {
+    return layer && layer.sourceId && state.imageSources
+      ? state.imageSources[layer.sourceId] || null
+      : null;
+  }
+
+  function refreshPrimaryImageAlias() {
+    const first = getImageLayers()[0] || null;
+    state.primarySourceId = first ? first.sourceId || null : null;
+    const asset = first ? getSourceAsset(first) : null;
+    state.imageData = asset ? asset.dataUrl : null;
+    state.image = first && state.loadedImages ? state.loadedImages[first.sourceId] || null : null;
+  }
+
+  function applyImageProperty(key, value) {
+    const active = getSelectedImageLayer();
+    if (!active) return;
+    const policy = CoverFamilies.getEffectiveMaterialPolicy(
+      state.familyProfile, state.familyMaterialOverride, state.familyMaterialOverrideReason,
+    );
+    const materialKeys = ["imageTreatment", "contrast", "fragmentMaterial", "fragmentMaterialStrength"];
+    const sharedMaterial = materialKeys.includes(key) && policy.perFragmentTreatment !== true;
+    const targets = sharedMaterial ? getImageLayers() : [active];
+    targets.forEach((layer) => {
+      if (key === "contrast") layer.imageContrast = Number(value);
+      else layer[key] = value;
+    });
+  }
+
+  function setFragmentDefaults(layer, image) {
+    const policy = CoverFamilies.getEffectiveMaterialPolicy(
+      state.familyProfile, state.familyMaterialOverride, state.familyMaterialOverrideReason,
+    );
+    layer.imageScale = 1;
+    layer.imageX = 50;
+    layer.imageY = 50;
+    layer.imageFit = policy.recommendedImageFit || "cover";
+    layer.imageTreatment = policy.allowedImageTreatments.includes("photo")
+      ? "photo" : policy.allowedImageTreatments[0] || "photo";
+    layer.imageContrast = 1;
+    layer.fragmentMaterial = "source";
+    layer.fragmentMaterialStrength = 0.28;
+    layer.fragmentRole = layer.id === "image-source" ? "primary" : "supporting";
+    layer.fragmentNote = "";
+    if (image) {
+      layer.sourceWidth = image.width;
+      layer.sourceHeight = image.height;
+    }
+  }
+
   function setControlValue(id, value) {
     const element = $(id);
     if (element) element.value = value;
@@ -184,16 +250,6 @@
       if (layer) layer.text = state[field];
     });
     CoverRenderer.applyTypographySystem(state, state.layers);
-    const imageLayer =
-      getLayer("image-source") || getLayer("image-placeholder");
-    if (imageLayer) {
-      imageLayer.imageScale = state.imageScale;
-      imageLayer.imageX = state.imageX;
-      imageLayer.imageY = state.imageY;
-      imageLayer.imageTreatment = state.imageTreatment;
-      imageLayer.imageContrast = state.contrast;
-      imageLayer.imageFit = state.imageFit || "cover";
-    }
   }
 
   function syncThemeTokens() {
@@ -225,13 +281,30 @@
 
   function updateMaterialControls() {
     const policy = CoverFamilies.getEffectiveMaterialPolicy(
-      state.familyProfile,
-      state.familyMaterialOverride,
-      state.familyMaterialOverrideReason,
+      state.familyProfile, state.familyMaterialOverride, state.familyMaterialOverrideReason,
     );
     state.materialPolicy = policy;
-    const imageLayer = getLayer("image-source") || getLayer("image-placeholder");
-    const sourceRecord = imageLayer && imageLayer.sourceRecord;
+    const imageLayer = getSelectedImageLayer();
+    const sourceAsset = getSourceAsset(imageLayer);
+    const sourceRecord = sourceAsset && sourceAsset.sourceRecord;
+    const materialLayer = policy.perFragmentTreatment
+      ? imageLayer
+      : (getImageLayers()[0] || imageLayer);
+    const hasImage = Boolean(imageLayer && sourceAsset && state.loadedImages && state.loadedImages[imageLayer.sourceId]);
+
+    if (imageLayer) {
+      state.imageScale = Number(imageLayer.imageScale ?? 1);
+      state.imageFit = imageLayer.imageFit || "cover";
+      state.imageX = Number(imageLayer.imageX ?? 50);
+      state.imageY = Number(imageLayer.imageY ?? 50);
+      state.imageTreatment = materialLayer.imageTreatment || "photo";
+      state.contrast = Number(materialLayer.imageContrast ?? 1);
+      state.fragmentMaterial = materialLayer.fragmentMaterial || "source";
+      state.fragmentMaterialStrength = Number(materialLayer.fragmentMaterialStrength ?? 0.28);
+      $("fragmentRole").value = imageLayer.fragmentRole || "supporting";
+      $("fragmentNote").value = imageLayer.fragmentNote || "";
+    }
+
     const setAllowedOptions = (id, allowed) => {
       const select = $(id);
       Array.from(select.options).forEach((option) => {
@@ -241,24 +314,35 @@
     setAllowedOptions("imageTreatment", policy.allowedImageTreatments);
     setAllowedOptions("texture", policy.allowedOverlayTextures);
     setAllowedOptions("imageFit", policy.allowedImageFits);
+    setAllowedOptions("fragmentMaterial", policy.allowedFragmentMaterials);
 
-    const hasImage = Boolean(state.imageData && imageLayer && imageLayer.type === "image");
+    ["imageScale","imageFit","imageX","imageY","imageTreatment","contrast","fragmentMaterial","fragmentMaterialStrength"].forEach((id) => {
+      if (hasImage) setControlValue(id, state[id]);
+    });
     $("imageTreatment").disabled = !hasImage;
     $("imageFit").disabled = !hasImage || policy.allowedImageFits.length < 2;
     $("imageScale").disabled = !hasImage || (policy.cropMustBeExplicit && state.imageFit === "contain");
     $("imageX").disabled = !hasImage;
     $("imageY").disabled = !hasImage;
     $("contrast").disabled = !hasImage || !policy.allowSourceContrast;
-    $("texture").disabled = policy.allowedOverlayTextures.filter((item) => item !== "none").length === 0;
+    $("fragmentMaterial").disabled = !hasImage || policy.allowedFragmentMaterials.length < 2;
+    $("fragmentMaterialStrength").disabled = !hasImage || !policy.perFragmentTreatment || state.fragmentMaterial === "source";
+    $("fragmentRole").disabled = !hasImage;
+    $("fragmentNote").disabled = !hasImage;
+    $("duplicateFragment").disabled = !hasImage;
+    $("removeImage").disabled = !hasImage;
 
     const requestedTreatment = state.imageTreatment || "photo";
     const treatmentBlocked = hasImage && !policy.allowedImageTreatments.includes(requestedTreatment);
     $("imageTreatmentHint").textContent = treatmentBlocked
-      ? requestedTreatment.toUpperCase() + " is suspended by the active family rule. The original source is rendered unchanged; the saved selection is retained."
-      : "Image treatment is a reversible renderer filter; the imported source bytes are never rewritten.";
+      ? requestedTreatment.toUpperCase() + " is suspended by the active family rule. The saved selection is retained; the original source is rendered unchanged."
+      : "Filter applies at render time. " + (policy.perFragmentTreatment ? "Each collage fragment can carry its own treatment." : "This family shares one source treatment across its image fragments.");
     $("contrastHint").textContent = policy.allowSourceContrast
-      ? "Contrast is applied at render time and never baked into the uploaded source."
-      : "Contrast is locked by the active family policy. The original source contrast is preserved.";
+      ? (policy.perFragmentTreatment ? "Contrast is independent per fragment." : "Contrast is shared across source fragments.") + " It is never baked into the uploaded source."
+      : "Contrast is locked by the active family policy. Original source contrast is preserved.";
+    $("fragmentMaterialHint").textContent = policy.perFragmentTreatment
+      ? "Photocopy and grain are non-destructive simulations clipped to this fragment's image area."
+      : "This family keeps source materials consistent across fragments; per-fragment material departures are unavailable.";
     $("textureHint").textContent = policy.allowedOverlayTextures.some((item) => item !== "none")
       ? "Available overlays are explicit, reversible canvas treatments."
       : policy.globalTextureExplanation;
@@ -271,6 +355,9 @@
       : policy.overrideNeedsReason
         ? "OVERRIDE REQUESTED BUT INACTIVE / enter a reason of at least 8 characters."
         : "ACTIVE SOURCE RULES / " + policy.families.join(" + ") + " / restrictions combine by intersection.";
+    $("fragmentSelectionSummary").textContent = hasImage
+      ? (getImageLayers().length + " FRAGMENTS / SELECTED " + imageLayer.name + " / " + (sourceRecord && sourceRecord.fileName || "source filename not recorded"))
+      : "NO FRAGMENTS / import one or more source images to begin.";
 
     const kindSelect = $("sourceKind");
     Array.from(kindSelect.options).forEach((option) => {
@@ -290,7 +377,8 @@
       $("sourceIntegrity").textContent =
         "ORIGINAL EMBEDDED / " + name + " / " + dimensions + " / " + bytes +
         " / " + (sourceRecord.provenanceStatus || "provenance unrecorded") +
-        ". Renderer treatments remain reversible.";
+        ". " + getImageLayers().filter((layer) => layer.sourceId === imageLayer.sourceId).length +
+        " fragment instance(s) reference this source.";
       $("sourceNote").value = sourceRecord.sourceNote || "";
       const kindBlocked = sourceRecord.kind !== "unclassified" &&
         !policy.allowedSourceKinds.includes(sourceRecord.kind);
@@ -298,9 +386,9 @@
         ? "Declared source kind is outside the active family combination. The record is retained; classify it differently only when accurate, or document a material override."
         : sourceRecord.kind === "unclassified"
           ? "Source kind is not inferred. Select the accurate category and add provenance/context below."
-          : "Source kind is creator-declared metadata, not an automatic image classifier.";
+          : "Source kind is creator-declared metadata shared by every duplicate of this source.";
     } else {
-      $("sourceIntegrity").textContent = "NO SOURCE IMAGE / upload artwork to create a retained source record.";
+      $("sourceIntegrity").textContent = "NO SOURCE IMAGE / import artwork to create a retained source record.";
       $("sourceNote").value = "";
       $("sourceKindHint").textContent = "No source has been imported.";
     }
@@ -458,52 +546,47 @@
       if (!existing.has(layer.id) && ["creditLine"].includes(layer.id))
         migrated.layers.push(layer);
     });
+    Object.assign(migrated, CoverFragments.normalizeProjectSources(migrated));
+    if (!migrated.imageData && migrated.primarySourceId && migrated.imageSources[migrated.primarySourceId]) {
+      migrated.imageData = migrated.imageSources[migrated.primarySourceId].dataUrl;
+    }
     return migrated;
   }
 
   async function loadState(project) {
     const migrated = migrateProject(project);
-    state = { ...migrated, image: null };
-    if (state.imageData) {
+    state = { ...migrated, image: null, loadedImages: {} };
+    const entries = Object.entries(state.imageSources || {});
+    const failures = [];
+    await Promise.all(entries.map(async ([sourceId, asset]) => {
       try {
-        state.image = await hydrateImage(state.imageData);
-        const placeholder = state.layers.find(
-          (layer) => layer.id === "image-placeholder",
-        );
-        const source = state.layers.find(
-          (layer) => layer.id === "image-source",
-        );
-        if (placeholder) {
-          placeholder.id = "image-source";
-          placeholder.name = "Artwork";
-          placeholder.type = "image";
-        }
-        if (source) source.type = "image";
-        const activeSource = source || placeholder;
-        if (activeSource) {
-          const previous = activeSource.sourceRecord || {};
-          activeSource.sourceRecord = CoverFamilies.createSourceRecord({
+        const image = await hydrateImage(asset && asset.dataUrl);
+        if (image) {
+          state.loadedImages[sourceId] = image;
+          const previous = asset.sourceRecord || {};
+          asset.sourceRecord = CoverFamilies.createSourceRecord({
             ...previous,
-            width: state.image.width,
-            height: state.image.height,
+            id: sourceId,
+            width: image.width,
+            height: image.height,
             provenanceStatus: previous.provenanceStatus || "unrecorded-legacy",
           });
         }
       } catch {
-        $("status").textContent = "IMAGE COULD NOT BE LOADED — RELINK SOURCE";
+        failures.push(sourceId);
       }
-    } else {
-      state.layers.forEach((layer) => {
-        if (layer.id === "image-source") {
-          layer.id = "image-placeholder";
-          layer.name = "Image placeholder";
-          layer.type = "placeholder";
-        }
-      });
+    }));
+    const images = getImageLayers();
+    images.forEach((layer) => {
+      if (state.loadedImages[layer.sourceId]) layer.type = "image";
+    });
+    refreshPrimaryImageAlias();
+    if (!images.length && state.imageData) {
+      $("status").textContent = "SOURCE DATA FOUND WITHOUT A FRAGMENT LAYER";
+    } else if (failures.length) {
+      $("status").textContent = "SOME SOURCE IMAGES COULD NOT BE LOADED / " + failures.join(", ");
     }
-    Object.entries(bindings).forEach(([id, key]) =>
-      setControlValue(id, state[key]),
-    );
+    Object.entries(bindings).forEach(([id, key]) => setControlValue(id, state[key]));
     renderMetadata();
     render();
     updateHistoryButtons();
@@ -741,32 +824,12 @@
   }
 
   function applyImage(dataUrl, file = null) {
-    state.imageData = dataUrl;
     return hydrateImage(dataUrl).then((image) => {
-      state.image = image;
-      let imageLayer = getLayer("image-source");
-      const placeholder = getLayer("image-placeholder");
-      if (placeholder) {
-        placeholder.id = "image-source";
-        placeholder.name = "Artwork";
-        placeholder.type = "image";
-        imageLayer = placeholder;
-      } else if (!imageLayer) {
-        imageLayer = CoverRenderer.makeLayer(
-          "image-source",
-          "Artwork",
-          "image",
-          { x: 748, y: 150, width: 430, height: 430 },
-        );
-        state.layers.push(imageLayer);
-      }
-      imageLayer.imageScale = state.imageScale;
-      imageLayer.imageX = state.imageX;
-      imageLayer.imageY = state.imageY;
-      imageLayer.imageTreatment = state.imageTreatment;
-      imageLayer.imageContrast = state.contrast;
-      imageLayer.imageFit = state.imageFit || "cover";
-      imageLayer.sourceRecord = CoverFamilies.createSourceRecord({
+      if (!state.imageSources) state.imageSources = {};
+      if (!state.loadedImages) state.loadedImages = {};
+      const sourceId = CoverFragments.nextSourceId(state.imageSources, state.nextAssetNumber);
+      const sourceRecord = CoverFamilies.createSourceRecord({
+        id: sourceId,
         kind: "unclassified",
         fileName: file && file.name,
         mimeType: file && file.type,
@@ -776,31 +839,130 @@
         height: image.height,
         provenanceStatus: file ? "file-metadata-recorded" : "provenance-unrecorded",
       });
+      state.imageSources[sourceId] = { dataUrl, sourceRecord };
+      state.loadedImages[sourceId] = image;
+
+      const existing = getImageLayers();
+      const placeholder = !existing.length && getLayer("image-placeholder");
+      let layer;
+      if (placeholder) {
+        placeholder.id = Number(state.nextFragmentNumber) <= 1 ? "image-source" : "fragment-" + state.nextFragmentNumber;
+        placeholder.name = "Fragment 1";
+        placeholder.type = "image";
+        layer = placeholder;
+        layer.sourceId = sourceId;
+      } else {
+        const number = CoverFragments.nextFragmentNumber(state.layers, state.nextFragmentNumber);
+        const width = 460;
+        const ratio = image.width / Math.max(1, image.height);
+        const height = Math.max(220, Math.min(500, width / Math.max(0.4, Math.min(2.4, ratio))));
+        const offset = Math.max(0, existing.length - 1);
+        layer = CoverFragments.createFragmentLayer(
+          state.layers,
+          sourceId,
+          {
+            x: 240 + (offset % 4) * 48,
+            y: 118 + (offset % 3) * 36,
+            width,
+            height,
+          },
+          CoverRenderer.makeLayer,
+          state.nextFragmentNumber,
+        );
+        layer.name = "Fragment " + number;
+        const lastImageIndex = state.layers.reduce(
+          (last, item, index) => item.type === "image" ? index : last,
+          -1,
+        );
+        state.layers.splice(lastImageIndex >= 0 ? lastImageIndex + 1 : state.layers.length, 0, layer);
+      }
+      setFragmentDefaults(layer, image);
+      if (!existing.length) layer.fragmentRole = "primary";
+      layer.sourceId = sourceId;
+      state.nextAssetNumber = Math.max(Number(state.nextAssetNumber) || 1, Number(sourceId.split("-").pop()) + 1);
+      state.nextFragmentNumber = Math.max(Number(state.nextFragmentNumber) || 1, CoverFragments.nextFragmentNumber(state.layers));
+      state.selectedLayerId = layer.id;
+      refreshPrimaryImageAlias();
       render();
+      return layer;
     });
   }
 
-  function removeImage() {
-    if (!state.imageData && !state.image) return;
+  function readImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Could not read " + file.name));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function importImageFiles(files) {
+    const valid = Array.from(files || []).filter((file) => file && file.type.startsWith("image/"));
+    if (!valid.length) return;
     pushHistory();
-    state.imageData = null;
-    state.image = null;
-    const imageLayer = getLayer("image-source");
-    if (imageLayer) {
-      delete imageLayer.sourceRecord;
-      imageLayer.type = "placeholder";
-      imageLayer.id = "image-placeholder";
-      imageLayer.name = "Image placeholder";
-      imageLayer.style = {
-        ...(imageLayer.style || {}),
-        strokeToken: "accent",
-        strokeWidth: 2,
-        dash: [10, 12],
-      };
+    const errors = [];
+    for (const file of valid) {
+      try {
+        const dataUrl = await readImageFile(file);
+        await applyImage(dataUrl, file);
+      } catch {
+        errors.push(file.name);
+      }
     }
-    if (state.selectedLayerId === "image-source")
+    $("status").textContent = errors.length
+      ? "IMPORTED WITH ERRORS / " + errors.join(", ")
+      : "IMPORTED / " + valid.length + " SOURCE FILE(S) / " + getImageLayers().length + " FRAGMENTS";
+  }
+
+  function duplicateSelectedFragment() {
+    const selected = getSelectedImageLayer();
+    if (!selected) return;
+    pushHistory();
+    try {
+      const beforeIds = new Set(state.layers.map((layer) => layer.id));
+      state.layers = CoverFragments.duplicateFragment(state.layers, selected.id, state.nextFragmentNumber);
+      const copy = state.layers.find((layer) => !beforeIds.has(layer.id));
+      if (!copy) throw new Error("Duplicated fragment was not created.");
+      state.selectedLayerId = copy.id;
+      state.nextFragmentNumber = CoverFragments.nextFragmentNumber(state.layers, state.nextFragmentNumber);
+      render();
+      $("status").textContent = "FRAGMENT DUPLICATED / SAME SOURCE / NEW INSTANCE";
+    } catch (error) {
+      $("status").textContent = error.message;
+    }
+  }
+
+  function removeImage() {
+    const selected = getSelectedImageLayer();
+    if (!selected) return;
+    pushHistory();
+    const index = state.layers.findIndex((layer) => layer.id === selected.id);
+    const imageIndex = getImageLayers().findIndex((layer) => layer.id === selected.id);
+    const placeholder = {
+      x: selected.x, y: selected.y, width: selected.width, height: selected.height,
+      imageScale: 1, imageX: 50, imageY: 50,
+    };
+    state.layers = CoverFragments.removeFragment(state.layers, selected.id);
+    state.imageSources = CoverFragments.pruneImageSources(state.imageSources, state.layers);
+    const referenced = new Set(Object.keys(state.imageSources));
+    Object.keys(state.loadedImages || {}).forEach((id) => {
+      if (!referenced.has(id)) delete state.loadedImages[id];
+    });
+    if (!getImageLayers().length) {
+      const layer = CoverRenderer.makeLayer("image-placeholder", "Image placeholder", "placeholder", {
+        ...placeholder,
+        style: { strokeToken: "accent", strokeWidth: 2, dash: [10, 12] },
+      });
+      state.layers.splice(Math.max(0, index), 0, layer);
       state.selectedLayerId = "image-placeholder";
+    } else {
+      const next = getImageLayers()[Math.min(imageIndex, getImageLayers().length - 1)] || getImageLayers()[0];
+      state.selectedLayerId = next.id;
+    }
+    refreshPrimaryImageAlias();
     render();
+    $("status").textContent = "FRAGMENT REMOVED / SOURCE RETAINED WHILE REFERENCED";
   }
 
   let variationCandidates = [];
@@ -831,7 +993,7 @@
       canvas.width = 320; canvas.height = 180;
       canvas.setAttribute("aria-label", `Variation ${index + 1} preview`);
       const previewState = {
-        ...candidate.state, image: state.image,
+        ...candidate.state, image: state.image, loadedImages: state.loadedImages, materialPolicy: state.materialPolicy,
         colors: { ...(CoverRenderer.PALETTES[candidate.state.palette] || CoverRenderer.PALETTES.unfixedNight) },
       };
       CoverRenderer.render(canvas, previewState);
@@ -858,8 +1020,10 @@
   function applyVariation(candidate) {
     if (!candidate || !candidate.state) return;
     pushHistory();
-    const image = state.image, imageData = state.imageData, metadata = state.metadata;
-    state = { ...candidate.state, image, imageData, metadata, selectedLayerId: "title" };
+    const image = state.image, imageData = state.imageData, imageSources = state.imageSources;
+    const loadedImages = state.loadedImages, metadata = state.metadata;
+    state = { ...candidate.state, image, imageData, imageSources, loadedImages, metadata, selectedLayerId: "title" };
+    refreshPrimaryImageAlias();
     delete state.marker;
     state.colors = currentPalette();
     Object.entries(bindings).forEach(([id, key]) => setControlValue(id, state[key]));
@@ -874,6 +1038,9 @@
         const numeric =
           event.target.type === "range" || event.target.type === "number";
         state[key] = numeric ? Number(event.target.value) : event.target.value;
+        if (["imageScale","imageFit","imageX","imageY","imageTreatment","contrast"].includes(key)) {
+          applyImageProperty(key, state[key]);
+        }
         if (key === "layout") {
           // Keep the chosen layout as an explicit action; do not silently discard edited layers.
         }
@@ -882,6 +1049,41 @@
       });
     });
 
+    $("fragmentMaterial").addEventListener("change", (event) => {
+      const value = event.target.value;
+      const policy = CoverFamilies.getEffectiveMaterialPolicy(
+        state.familyProfile, state.familyMaterialOverride, state.familyMaterialOverrideReason,
+      );
+      if (!policy.allowedFragmentMaterials.includes(value)) {
+        render();
+        $("status").textContent = "FRAGMENT MATERIAL NOT ALLOWED BY ACTIVE FAMILY";
+        return;
+      }
+      pushHistory();
+      state.fragmentMaterial = value;
+      applyImageProperty("fragmentMaterial", value);
+      render();
+    });
+    $("fragmentMaterialStrength").addEventListener("input", (event) => {
+      const value = Number(event.target.value);
+      state.fragmentMaterialStrength = value;
+      applyImageProperty("fragmentMaterialStrength", value);
+      $("fragmentMaterialStrengthValue").textContent = value.toFixed(2);
+      render();
+    });
+    $("fragmentRole").addEventListener("change", (event) => {
+      const layer = getSelectedImageLayer();
+      if (!layer) return;
+      pushHistory();
+      layer.fragmentRole = event.target.value;
+      render();
+    });
+    $("fragmentNote").addEventListener("change", (event) => {
+      const layer = getSelectedImageLayer();
+      if (!layer) return;
+      pushHistory();
+      layer.fragmentNote = event.target.value;
+    });
     $("familyMaterialOverride").addEventListener("change", (event) => {
       pushHistory();
       state.familyMaterialOverride = event.target.checked;
@@ -893,8 +1095,8 @@
       render();
     });
     $("sourceKind").addEventListener("change", (event) => {
-      const imageLayer = getLayer("image-source");
-      if (!imageLayer || !imageLayer.sourceRecord) return;
+      const asset = getSourceAsset(getSelectedImageLayer());
+      if (!asset || !asset.sourceRecord) return;
       const policy = CoverFamilies.getEffectiveMaterialPolicy(
         state.familyProfile, state.familyMaterialOverride, state.familyMaterialOverrideReason,
       );
@@ -904,14 +1106,14 @@
         return;
       }
       pushHistory();
-      imageLayer.sourceRecord = { ...imageLayer.sourceRecord, kind: event.target.value };
+      asset.sourceRecord = { ...asset.sourceRecord, kind: event.target.value };
       render();
     });
     $("sourceNote").addEventListener("change", (event) => {
-      const imageLayer = getLayer("image-source");
-      if (!imageLayer || !imageLayer.sourceRecord) return;
+      const asset = getSourceAsset(getSelectedImageLayer());
+      if (!asset || !asset.sourceRecord) return;
       pushHistory();
-      imageLayer.sourceRecord = { ...imageLayer.sourceRecord, sourceNote: event.target.value };
+      asset.sourceRecord = { ...asset.sourceRecord, sourceNote: event.target.value };
       render();
     });
 
@@ -969,26 +1171,19 @@
       buildNewLayout();
     });
     $("imageInput").addEventListener("change", (event) => {
-      const file = event.target.files && event.target.files[0];
-      if (!file || !file.type.startsWith("image/")) return;
-      pushHistory();
-      const reader = new FileReader();
-      reader.onload = () =>
-        applyImage(reader.result, file).catch(() => {
-          $("status").textContent = "IMAGE COULD NOT BE LOADED";
-        });
-      reader.readAsDataURL(file);
+      const files = event.target.files;
+      if (!files || !files.length) return;
+      importImageFiles(files).catch(() => {
+        $("status").textContent = "IMAGE IMPORT FAILED";
+      });
       event.target.value = "";
     });
+    $("duplicateFragment").addEventListener("click", duplicateSelectedFragment);
     $("removeImage").addEventListener("click", removeImage);
     $("fitImage").addEventListener("click", () => {
-      const imageLayer =
-        getLayer("image-source") || getLayer("image-placeholder");
+      const imageLayer = getSelectedImageLayer();
       if (!imageLayer) return;
       pushHistory();
-      state.imageScale = 1;
-      state.imageX = 50;
-      state.imageY = 50;
       imageLayer.imageScale = 1;
       imageLayer.imageX = 50;
       imageLayer.imageY = 50;
@@ -1012,6 +1207,12 @@
         familyMaterialOverrideReason: "",
         metadata: { ...DEFAULT_METADATA },
         image: null,
+        imageData: null,
+        imageSources: {},
+        loadedImages: {},
+        primarySourceId: null,
+        nextAssetNumber: 1,
+        nextFragmentNumber: 1,
         layers: [],
         selectedLayerId: "title",
       };

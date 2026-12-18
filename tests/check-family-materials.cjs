@@ -84,7 +84,7 @@ assert.ok(app.includes("CoverFamilies.getEffectiveMaterialPolicy"));
 assert.ok(app.includes("CoverFamilies.createSourceRecord"));
 assert.ok(app.includes("familyMaterialOverrideReason"));
 assert.ok(app.includes("materialPolicy, ...serializable"));
-assert.ok(app.includes("applyImage(reader.result, file)"));
+assert.ok(app.includes("await applyImage(dataUrl, file)"));
 assert.ok(app.includes('"unrecorded-legacy"'));
 assert.ok(app.includes('texture: "none"'));
 

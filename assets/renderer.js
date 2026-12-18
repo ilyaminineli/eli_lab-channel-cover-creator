@@ -725,9 +725,17 @@
   }
 
   function drawImage(ctx, state, layer) {
-    if (!state.image) return;
-    const image = state.image;
+    const sourceId = layer.sourceId;
+    const image =
+      (sourceId && state.loadedImages && state.loadedImages[sourceId]) ||
+      ((!sourceId || !state.primarySourceId || sourceId === state.primarySourceId) ? state.image : null);
+    if (!image) return;
     const policy = state.materialPolicy || null;
+    const firstImageLayer = (state.layers || []).find((item) => item.type === "image");
+    const usePerFragment = !policy || policy.perFragmentTreatment === true;
+    const materialLayer = usePerFragment ? layer : (firstImageLayer || layer);
+
+    // Framing always belongs to the fragment instance, regardless of family.
     const fit = layer.imageFit || state.imageFit || "cover";
     let imageScale = Number(layer.imageScale) || 1;
     if (policy && policy.cropMustBeExplicit && fit === "contain") {
@@ -742,26 +750,61 @@
     const drawX =
       layer.x + (layer.width - drawWidth) * (Number(layer.imageX ?? 50) / 100);
     const drawY =
-      layer.y +
-      (layer.height - drawHeight) * (Number(layer.imageY ?? 50) / 100);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(layer.x, layer.y, layer.width, layer.height);
-    ctx.clip();
-    const requestedTreatment = layer.imageTreatment || state.imageTreatment || "photo";
+      layer.y + (layer.height - drawHeight) * (Number(layer.imageY ?? 50) / 100);
+
+    const requestedTreatment = materialLayer.imageTreatment || state.imageTreatment || "photo";
     const treatmentAllowed = !policy || policy.allowedImageTreatments.includes(requestedTreatment);
     const treatment = treatmentAllowed ? IMAGE_FILTERS[requestedTreatment] || "none" : "none";
     const contrastAllowed = !policy || policy.allowSourceContrast;
     const contrast = contrastAllowed
-      ? 0.7 + Math.max(0, Math.min(1, Number(layer.imageContrast ?? state.contrast ?? 1))) * 0.8
+      ? 0.7 + Math.max(0, Math.min(1, Number(materialLayer.imageContrast ?? state.contrast ?? 1))) * 0.8
       : 1;
-    ctx.filter = `${treatment} contrast(${contrast})`;
+    const fragmentMaterial = materialLayer.fragmentMaterial || "source";
+    const materialAllowed = !policy || policy.allowedFragmentMaterials.includes(fragmentMaterial);
+    const activeMaterial = materialAllowed ? fragmentMaterial : "source";
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(layer.x, layer.y, layer.width, layer.height);
+    ctx.clip();
+    const photocopyFilter = activeMaterial === "photocopy"
+      ? "grayscale(1) contrast(1.55) brightness(1.04)"
+      : "";
+    ctx.filter = [treatment, photocopyFilter, `contrast(${contrast})`].filter(Boolean).join(" ");
     ctx.drawImage(image, drawX, drawY, drawWidth, drawHeight);
     ctx.filter = "none";
+
+    if (activeMaterial === "grain") {
+      const seedText = String(layer.id || sourceId || "fragment");
+      let hash = Number(state.seed) || 1;
+      for (let i = 0; i < seedText.length; i++) hash = Math.imul(hash ^ seedText.charCodeAt(i), 16777619);
+      const random = seededRandom(hash >>> 0);
+      const strength = Math.max(0, Math.min(1, Number(materialLayer.fragmentMaterialStrength ?? 0.28)));
+      const clipLeft = Math.max(layer.x, drawX);
+      const clipTop = Math.max(layer.y, drawY);
+      const clipRight = Math.min(layer.x + layer.width, drawX + drawWidth);
+      const clipBottom = Math.min(layer.y + layer.height, drawY + drawHeight);
+      if (clipRight > clipLeft && clipBottom > clipTop && strength > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(clipLeft, clipTop, clipRight - clipLeft, clipBottom - clipTop);
+        ctx.clip();
+        ctx.globalAlpha = ctx.globalAlpha * 0.34 * strength;
+        ctx.fillStyle = "#111111";
+        const amount = Math.round(160 + 1100 * strength * (layer.width * layer.height) / (WIDTH * HEIGHT));
+        for (let i = 0; i < amount; i++) {
+          const x = clipLeft + random() * (clipRight - clipLeft);
+          const y = clipTop + random() * (clipBottom - clipTop);
+          const dot = 0.35 + random() * 0.9;
+          ctx.fillRect(x, y, dot, dot);
+        }
+        ctx.restore();
+      }
+    }
     ctx.restore();
   }
 
-  function drawTexture(ctx, state, layer) {
+function drawTexture(ctx, state, layer) {
     const random = seededRandom(Number(state.seed) + 91);
     const density = Math.max(0, Math.min(1, Number(state.density ?? 0.18)));
     const mode = state.texture || "none";
