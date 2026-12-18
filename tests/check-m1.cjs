@@ -268,7 +268,7 @@ assert.ok(!rendererSource.includes("createLinearGradient"));
 assert.ok(!rendererSource.includes("createRadialGradient"));
 assert.ok(!stylesSource.includes("gradient("));
 assert.ok(app.includes('layer.name = "Artwork"'));
-assert.ok(app.includes("function getExportDimensions()"));
+assert.ok(app.includes("const getExportDimensions = () => {"));
 assert.ok(app.includes("output.width = dimensions.width"));
 assert.ok(app.includes("output.height = dimensions.height"));
 
