@@ -137,7 +137,7 @@ assert.ok(app.includes("delete serializable.imageData"));
 assert.ok(app.includes("await applyImage(dataUrl, file)"));
 assert.ok(renderer.includes("state.loadedImages[sourceId]"));
 assert.ok(renderer.includes('activeMaterial === "grain"'));
-assert.ok(variation.includes("existingImageLayers"));
+assert.ok(variation.includes("CoverRenderer.clone(source.layers)"), "Variations must preserve the complete authored layer stack, including manually edited fragments");
 for(const id of ["imageInput","duplicateFragment","fragmentMaterial","fragmentRole","fragmentNote","fragmentSelectionSummary"]) {
   assert.ok(html.includes('id="'+id+'"'),"M5.3 UI missing "+id);
 }
