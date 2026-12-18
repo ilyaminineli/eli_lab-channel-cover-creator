@@ -60,6 +60,22 @@ Each element has stable ID, name, source type, transform, anchor, opacity, blend
 
 Canvas 2D first. WebGL is considered only after profiling establishes a real need.
 
+## Typography as composition
+
+Typography is organized by semantic role rather than a single global font control:
+
+- **Display:** the primary title; carries the strongest scale and weight contrast.
+- **Supporting:** translation or secondary phrase; distinct from the display role but subordinate in scale.
+- **Details:** eyebrow and credit information; compact, quiet and consistently aligned.
+
+The system offers a few curated rhythms instead of a desk full of tracking and leading sliders. Balanced is the neutral baseline; Open increases breathing room; Compressed tightens the block; Offbeat introduces controlled asymmetry. Every rhythm preserves role hierarchy, minimum sizes, line-count limits, readable contrast and safe bounds.
+
+Mixed Japanese/Latin copy uses grapheme-aware wrapping, language-aware word segmentation and Japanese kinsoku rules: closing punctuation and small kana do not begin a line, while opening brackets do not end one. Autofit may reduce size only to a declared role minimum; overflow remains visible rather than silently clipping.
+
+Variation mutates role combinations and typographic rhythm as a coherent system. Neighbour makes micro-adjustments; Explore and Remix can change face pairings and rhythm; Wild can push contrast further. None may rewrite editorial text or silently violate the role constraints.
+
+The visual language stays minimal: flat colour fields, deliberate negative space, hierarchy and rhythm. Gradients, glow, bevels and decorative effects are not default variation dimensions. The palette is chromatic but not gender-coded: deep neutral surfaces with restrained mineral, violet, teal and oxide relationships.
+
 ## Composition constraints
 
 Maintain text-protection and focal zones; evaluate contrast against rendered pixels; test title fit at reduced scale; keep microtype/edge marks in safe regions; allow manual overrides; report relaxed constraints. Effects may intentionally break a safe region, but never accidentally.

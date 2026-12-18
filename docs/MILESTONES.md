@@ -27,9 +27,9 @@ Acceptance still needed: browser-level interaction tests; preview/export pixel c
 
 ## M2 — Typography Laboratory
 
-**Status: next refinement.** The base editor already separates display, supporting and metadata roles, uses Japanese-capable fallback stacks, and waits for browser font readiness before export. The default Japanese reference title is sized to remain on one line in the editorial layout. Next: role-specific type choices, tracking/leading controls and saved typography presets.
+**Status: implemented foundation; browser acceptance remains in progress.** Three semantic roles (Display, Supporting, Details) have independent Japanese-capable font-family fallbacks; four curated rhythms (Balanced, Open, Compressed, Offbeat) control hierarchy, weight, tracking, leading and supporting-text offset. Mixed Japanese/Latin wrapping uses grapheme and word segmentation, kinsoku line-start/line-end rules, role-specific line limits and auto-fit/overflow reporting. The Japanese reference title retains a single-line default. Remaining: real-browser font metrics, font-loading fallback tests, optical alignment review and saved type systems.
 
-Initial direction: display alternatives include Roboto Slab and DM Serif Display; supporting text Inter or Space Grotesk; metadata IBM Plex Mono. Keep choices editable and verify actual font licences before bundling.
+Font choices use local/system stacks with Japanese-capable fallbacks; no remote font download or bundled font dependency is required. The variation engine explores complementary role combinations and rhythm families rather than exposing a manual typesetting panel.
 
 ## M3 — Image Laboratory
 
