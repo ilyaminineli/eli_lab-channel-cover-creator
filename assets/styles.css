@@ -493,10 +493,16 @@ input[type="color"] {
   text-align: right;
 }
 .scale-proof-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 16px;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.scale-proof[data-scale="320"] {
+  width: min(100%, 320px);
+}
+.scale-proof[data-scale="160"] {
+  width: min(100%, 160px);
 }
 .scale-proof {
   min-width: 0;

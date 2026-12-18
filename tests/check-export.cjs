@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const app = fs.readFileSync(path.join(__dirname, "..", "assets", "app.js"), "utf8");
+const css = fs.readFileSync(path.join(__dirname, "..", "assets", "styles.css"), "utf8");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const milestones = fs.readFileSync(path.join(__dirname, "..", "docs", "MILESTONES.md"), "utf8");
 const readme = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8");
@@ -37,6 +38,10 @@ for (const token of [
   'Reduced proofs exclude editor selection, grid and snap overlays.'
 ]) assert.ok(html.includes(token), "Export or proof control missing: " + token);
 
+assert.ok(css.includes('.scale-proof[data-scale="320"]'));
+assert.ok(css.includes('width: min(100%, 320px)'));
+assert.ok(css.includes('.scale-proof[data-scale="160"]'));
+assert.ok(css.includes('width: min(100%, 160px)'));
 assert.ok(milestones.includes("M6.1 status: implemented"));
 assert.ok(milestones.includes("M6.2 status: implemented"));
 assert.ok(milestones.includes("Size selection does not alter project state"));
