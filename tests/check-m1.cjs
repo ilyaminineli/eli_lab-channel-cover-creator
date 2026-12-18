@@ -16,7 +16,6 @@ const state = {
   subtitle: "WITHOUT FAREWELL",
   eyebrow: "eli_lab",
   creditLine: "知声 (Chis-A) · VoiSona / ORIGINAL SONG",
-  marker: "13 NOV 2026 / 03:13",
   titleScale: 1,
   alignment: "left",
   typeface: "serif",
@@ -57,6 +56,8 @@ assert.ok(
     (layer) => layer.id === "surface-texture" && layer.type === "texture",
   ),
 );
+assert.ok(!first.some((layer) => layer.id === "marker"));
+assert.ok(!first.some((layer) => layer.id === "specimen-label"));
 assert.equal(
   Engine.PALETTES.unfixedNight.bg,
   "#101116",
@@ -192,6 +193,7 @@ const app = fs.readFileSync(
   path.join(__dirname, "..", "assets", "app.js"),
   "utf8",
 );
+const rendererSource = fs.readFileSync(path.join(__dirname, "..", "assets", "renderer.js"), "utf8");
 for (const id of [
   "layerList",
   "layerX",
@@ -202,6 +204,9 @@ for (const id of [
   "gridToggle",
   "fitWarning",
   "creditLine",
+  "variationResults",
+  "variationMode",
+  "variationScope",
 ]) {
   assert.ok(html.includes(`id="${id}"`), `editor is missing ${id}`);
 }
@@ -213,10 +218,13 @@ assert.ok(
   app.includes("Without Farewell"),
   "reference video title must be retained in metadata",
 );
-assert.ok(
-  app.includes("13 NOV 2026 / 03:13"),
-  "cover should start with real release metadata",
-);
+assert.ok(app.includes('publishedAt: "2026-11-13T11:30:07Z"'), "release date remains metadata");
+assert.ok(!html.includes('id="marker"'));
+assert.ok(!html.includes("Index / marker"));
+assert.ok(!rendererSource.includes("FIG. 01 / SOURCE IMAGE"));
+assert.ok(!rendererSource.includes("IMAGE / SOURCE FIELD"));
+assert.ok(app.includes("generateVariationSet"));
+assert.ok(app.includes('output.width = CoverRenderer.WIDTH * 3'));
 
 console.log(
   `M1 checks passed: ${first.length} deterministic layers, JSON round-trip, hit-testing, CJK text fitting, overflow warning, dark Unfixed palette and real video metadata.`,

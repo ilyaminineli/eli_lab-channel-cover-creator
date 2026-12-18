@@ -661,6 +661,10 @@
 
   let variationCandidates = [];
   function generateVariationSet() {
+    if ($("variationScope").value === "image" && !state.imageData) {
+      $("status").textContent = "ADD AN IMAGE TO VARY IMAGE TREATMENT";
+      return;
+    }
     variationCandidates = CoverVariation.generateCandidates(state, {
       count: Number($("variationCount").value || 6),
       mode: $("variationMode").value,
@@ -720,6 +724,9 @@
       });
     });
 
+    $("variationStrength").addEventListener("input", (event) => {
+      $("variationStrengthValue").textContent = Number(event.target.value).toFixed(2);
+    });
     $("applyLayout").addEventListener("click", () => {
       pushHistory();
       buildNewLayout();
