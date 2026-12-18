@@ -212,6 +212,7 @@ const app = fs.readFileSync(
   "utf8",
 );
 const rendererSource = fs.readFileSync(path.join(__dirname, "..", "assets", "renderer.js"), "utf8");
+const stylesSource = fs.readFileSync(path.join(__dirname, "..", "assets", "styles.css"), "utf8");
 for (const id of [
   "layerList",
   "layerX",
@@ -246,6 +247,17 @@ assert.ok(app.includes("generateVariationSet"));
 assert.ok(app.includes('$("variationGallery").hidden = false'));
 assert.ok(app.includes('!["marker", "specimen-label"].includes(layer.id)'));
 assert.ok(app.includes("delete migrated.marker"));
+assert.ok(app.includes("project.titleTypeface || project.typeface"));
+assert.ok(app.includes("migrated.typeRhythm = project.typeRhythm || DEFAULTS.typeRhythm"));
+assert.ok(!html.includes('id="typeface"'));
+assert.ok(!html.includes('id="titleScale"'));
+assert.ok(html.includes('id="titleTypeface"'));
+assert.ok(html.includes('id="supportTypeface"'));
+assert.ok(html.includes('id="metaTypeface"'));
+assert.ok(html.includes('id="typeRhythm"'));
+assert.ok(!rendererSource.includes("createLinearGradient"));
+assert.ok(!rendererSource.includes("createRadialGradient"));
+assert.ok(!stylesSource.includes("gradient("));
 assert.ok(app.includes('layer.name = "Artwork"'));
 assert.ok(app.includes('output.width = CoverRenderer.WIDTH * 3'));
 

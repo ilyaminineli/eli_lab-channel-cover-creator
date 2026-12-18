@@ -233,6 +233,15 @@
       changes.forEach((group) =>
         mutate(candidate, source, group, random, amount, mode),
       );
+      if (scope === "typography" && mode !== "neighbour") {
+        const rhythms = ["offbeat", "open", "compressed", "balanced"];
+        const displayFaces = ["sans", "serif", "condensed", "mono"];
+        const supportFaces = ["serif", "sans", "mono"];
+        candidate.typeRhythm = rhythms[index % rhythms.length];
+        candidate.titleTypeface = displayFaces[index % displayFaces.length];
+        candidate.supportTypeface = supportFaces[(index * 2) % supportFaces.length];
+        candidate.metaTypeface = index % 3 === 0 ? "sans" : "mono";
+      }
       candidate.layers = CoverRenderer.createDefaultLayers(candidate);
       applyMicroCompositionOffset(
         candidate.layers,

@@ -88,9 +88,6 @@
       };
     }
     if (supporting && title) {
-      supporting.x = title.x + rhythm.supportOffsetX;
-      supporting.y = (rule ? rule.y : 488) + 34 + rhythm.supportOffsetY;
-      supporting.width = title.width;
       supporting.style = {
         ...supporting.style,
         fontFamily: face("supportTypeface", "serif"),
@@ -248,6 +245,7 @@
   function createDefaultLayers(state) {
     const palette = PALETTES[state.palette] || PALETTES.unfixedNight;
     const random = seededRandom(state.seed);
+    const typeRhythm = TYPE_RHYTHMS[state.typeRhythm] || TYPE_RHYTHMS.balanced;
     const layers = [];
     const add = (id, name, type, properties) =>
       layers.push(makeLayer(id, name, type, properties));
@@ -450,8 +448,8 @@
       style: { themeToken: "accent" },
     });
     add("subtitle", "Supporting title", "text", {
-      x: titleBox.x,
-      y: ruleY + 34,
+      x: titleBox.x + typeRhythm.supportOffsetX,
+      y: ruleY + 34 + typeRhythm.supportOffsetY,
       width: titleBox.width,
       height: 56,
       role: "subtitle",

@@ -71,7 +71,8 @@ assert.ok(typographic.every((item) => ["serif", "sans", "condensed", "mono"].inc
 assert.ok(typographic.every((item) => ["serif", "sans", "mono"].includes(item.state.supportTypeface)));
 assert.ok(typographic.every((item) => ["mono", "sans"].includes(item.state.metaTypeface)));
 assert.ok(typographic.every((item) => ["balanced", "open", "compressed", "offbeat"].includes(item.state.typeRhythm)));
-assert.ok(new Set(typographic.map((item) => item.state.typographicSignature)).size > 1);
+assert.equal(new Set(typographic.map((item) => item.state.typeRhythm)).size, 4);
+assert.ok(new Set(typographic.map((item) => item.state.typographicSignature)).size >= 4);
 
 const noImage = { ...base, imageData: null };
 assert.ok(
