@@ -70,6 +70,13 @@ assert.ok(report.textOverflow.includes("title"));assert.ok(Array.isArray(report.
 assert.equal(report.quality,undefined);assert.equal(report.overall,undefined);
 const app=fs.readFileSync(path.join(__dirname,"..","assets","app.js"),"utf8");
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
-for(const token of ["renderVariationStudy","pinnedIds","excludedIds","remixStudyCandidate","restoreStudyParent","applyVariation"])assert.ok(app.includes(token));
-for(const token of ["studyPreviewScale","toggleStudyExcluded","restoreStudyParent","studySummary",'value="1280"','value="320"','value="160"'])assert.ok(html.includes(token));
+for (const token of ["renderVariationStudy", "CoverVariation.generateCandidates", "applyVariation"]) {
+  assert.ok(app.includes(token), "Quick generation keeps the comparison engine wired: " + token);
+}
+for (const token of ['id="randomise"', 'id="generateAgain"', 'id="variationGallery"', 'id="variationResults"', 'Generate 4 cover directions', 'Use this cover', 'Fine-tune / manual controls']) {
+  assert.ok(html.includes(token), "Quick generator UI is missing: " + token);
+}
+for (const token of ['id="studyPreviewScale"', 'id="toggleStudyExcluded"', 'id="restoreStudyParent"', 'id="studySummary"', 'id="familyProfileJson"', 'id="variationMode"', 'id="variationScope"']) {
+  assert.ok(!html.includes(token), "Study-engine control should not be exposed in the default UI: " + token);
+}
 console.log("M5.5 checks passed: relationship studies, family intersection, exact mutations, parent preservation, remix and comparison controls.");

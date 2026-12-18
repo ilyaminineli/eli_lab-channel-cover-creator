@@ -225,8 +225,8 @@ for (const id of [
   "creditLine",
   "variationResults",
   "variationGallery",
-  "variationMode",
-  "variationScope",
+  "randomise",
+  "generateAgain",
 ]) {
   assert.ok(html.includes(`id="${id}"`), `editor is missing ${id}`);
 }
