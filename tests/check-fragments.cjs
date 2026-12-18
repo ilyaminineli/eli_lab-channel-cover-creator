@@ -110,7 +110,7 @@ assert.equal(legacyPlaceholder.layers[0].sourceId,"source-1");
 // Asset and fragment counters remain monotonic after deleting their latest active instance.
 assert.equal(Fragments.nextSourceId({}, 5), "source-5");
 assert.equal(Fragments.nextFragmentNumber([], 8), 8);
-const highIdCopy = Fragments.duplicateFragment([layer1], "image-source", 8)
+const highIdCopy = Fragments.duplicateFragment([primary], "image-source", 8)
   .find((layer) => layer.id === "fragment-8");
 assert.ok(highIdCopy);
 
