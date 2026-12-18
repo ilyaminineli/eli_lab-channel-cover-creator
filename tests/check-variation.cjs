@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const Families = require("../assets/family-profiles.js");
 const Engine = require("../assets/renderer.js");
 const Variation = require("../assets/variation.js");
 
