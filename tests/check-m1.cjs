@@ -234,6 +234,10 @@ assert.ok(
   app.includes('videoId: "rVqvWdMbQkU"'),
   "reference video metadata must remain the project default",
 );
+assert.ok(html.includes('value="eli_lab"'), "Brand spelling must remain eli_lab");
+assert.ok(!html.includes("ELI LAB"));
+assert.ok(app.includes('eyebrow: "eli_lab"'), "Application default must preserve eli_lab");
+assert.ok(!app.includes("ELI LAB"));
 assert.ok(
   app.includes("Without Farewell"),
   "reference video title must be retained in metadata",
@@ -245,6 +249,9 @@ assert.ok(!rendererSource.includes("FIG. 01 / SOURCE IMAGE"));
 assert.ok(!rendererSource.includes("IMAGE / SOURCE FIELD"));
 assert.ok(app.includes("generateVariationSet"));
 assert.ok(app.includes('$("variationGallery").hidden = false'));
+assert.ok(app.includes("candidate.evaluation.overall"));
+assert.ok(app.includes("candidate.evaluation.distinctiveness"));
+assert.ok(app.includes("context: metricsContext"));
 assert.ok(app.includes('!["marker", "specimen-label"].includes(layer.id)'));
 assert.ok(app.includes("delete migrated.marker"));
 assert.ok(app.includes("project.titleTypeface || project.typeface"));

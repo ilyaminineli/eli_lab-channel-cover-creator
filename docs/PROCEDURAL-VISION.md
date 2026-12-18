@@ -39,7 +39,20 @@ Each candidate records parent project/seed, mutation groups, mutation strength, 
 
 Parameter groups: layout; typography; image treatment; palette; geometry/fields; material/signal; metadata visibility. Each group has lock, mutation range, weight, seed contribution and a human-readable change summary.
 
-Modes: **Neighbour** (small local mutations), **Explore** (one/two groups), **Remix** (recombine while respecting locks), **Wild** (high mutation under legibility constraints). Diversity should be structural, not merely a different seed.
+Modes: **Neighbour** (small local mutations), **Explore** (one/two groups), **Remix** (recombine while respecting locks), **Wild** (high mutation under legibility constraints). Diversity should be structural, not merely a different seed or a swapped typeface. Candidate sets are ranked by fit, hierarchy, spacing, safe bounds, density and geometric distinctiveness.
+
+## Candidate evaluation
+
+Candidate evaluation is not a font-name comparison. It reads text geometry and assigns a transparent, inspectable score:
+
+- **Fit:** auto-fit result, overflow, line limits and minimum role sizes.
+- **Hierarchy:** display/supporting/details scale ratios.
+- **Rhythm:** measured space between title, supporting line and credit.
+- **Safety:** text bounds against the canvas safe margin.
+- **Density:** actual line width relative to its available measure.
+- **Distinctiveness:** nearest-neighbour distance across title/supporting geometry, alignment, fitted sizes and structural arrangement. Typeface names contribute only a small part of this distance.
+
+The score ranks candidates for comparison; it does not replace visual judgement. Candidate sets retain source text and artwork. Typographic studies explore anchored, offset, stacked, counterpoint, centered and loose arrangements. These are starting relationships, not immutable templates.
 
 ## Style DNA
 
@@ -74,7 +87,7 @@ Mixed Japanese/Latin copy uses grapheme-aware wrapping, language-aware word segm
 
 Variation mutates role combinations and typographic rhythm as a coherent system. Neighbour makes micro-adjustments; Explore and Remix can change face pairings and rhythm; Wild can push contrast further. None may rewrite editorial text or silently violate the role constraints.
 
-The visual language stays minimal: flat colour fields, deliberate negative space, hierarchy and rhythm. Gradients, glow, bevels and decorative effects are not default variation dimensions. The palette is chromatic but not gender-coded: deep neutral surfaces with restrained mineral, violet, teal and oxide relationships.
+The visual language stays minimal: flat colour fields, deliberate negative space, hierarchy and rhythm. Keep the brand spelling exactly `eli_lab`; do not uppercase or restyle the identifier. Gradients, glow, bevels and decorative effects are not default variation dimensions. The palette is chromatic but not gender-coded: deep neutral surfaces with restrained mineral, violet, teal and oxide relationships.
 
 ## Composition constraints
 

@@ -57,7 +57,11 @@ Non-destructive paper, ink, toner, photocopy, halftone, film grain, dust, scratc
 
 ## M9 — Variation Atlas & Evolution
 
-**Status: active; deterministic candidate engine implemented.** Generate 4/6/8/12 candidates; Neighbour/Explore/Remix/Wild modes; Balanced, Composition, Colour, Texture, Typography and Image scopes; mutation strength; deterministic seeds; preview cards in the main stage (rather than the narrow controls rail) and one-click application. Neighbour makes local refinements without changing layout, type family or image treatment; broader modes can recompose. Next: parameter-group locks, candidate comparison/recombination, diversity scoring and history. Editorial copy, credits and artwork remain fixed during visual mutation.
+**Status: structural candidate evaluation implemented; visual acceptance remains in progress.** Candidate generation creates typographic composition studies that alter title/supporting block width, position, alignment, rhythm and spacing—not only font-family pairings. Six arrangements are explored: Anchored, Offset, Stacked, Counterpoint, Centered and Loose.
+
+Each candidate is measured using the browser's loaded font metrics. The evaluator scores fit/overflow, hierarchy, vertical rhythm, safe margins and text density, then adds pairwise structural distinctiveness and ranks the set. Candidate cards expose the quality breakdown and short diagnostic notes. Typography-only generation deliberately cycles through arrangement families so the set does not collapse into near-identical font swaps.
+
+Remaining: human visual review at full and thumbnail scale, perceptual judgement beyond geometric proxies, candidate pin/lock controls, set comparison and recombination/history. Scores are decision support, not an automatic definition of good design.
 
 ## M10 — Metadata & Editorial Context
 
