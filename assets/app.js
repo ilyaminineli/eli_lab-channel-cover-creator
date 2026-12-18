@@ -1160,7 +1160,9 @@
     variationStudy={parentState,parentSeed:state.seed,candidates:variationCandidates,
       pinnedIds:new Set(),excludedIds:new Set(),nextIndex:variationCandidates.length+1,
       runtime:{image:state.image,loadedImages:state.loadedImages,materialPolicy:state.materialPolicy}};
-    studyShowExcluded=false; $("variationGallery").hidden=false; renderVariationStudy();
+    studyShowExcluded = false;
+    $("variationGallery").hidden = false;
+    renderVariationStudy();
     $("status").textContent="STUDY CREATED / "+variationCandidates.length+" CANDIDATES / PARENT SEED "+state.seed;
   }
   function remixStudyCandidate(candidate) {
