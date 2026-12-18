@@ -29,6 +29,8 @@
       },
       composition: {
         relations: ["figure-ground", "border-ownership", "negative-space", "annotation-to-image", "frame-as-support"],
+        relationshipActions: ["focus-detail", "contextual-pair", "juxtaposition"],
+        roleLabels: { primary: "Primary source", supporting: "Context", detail: "Detail" },
         softPreferences: ["one-dominant-source", "purposeful-margins", "restrained-indexing"],
         allowedDepartures: ["competing-figure-ground", "asymmetry", "intentional-crop", "annotation-interruption"],
       },
@@ -110,6 +112,8 @@
       },
       composition: {
         relations: ["juxtaposition", "grouping", "repetition", "overlap", "interruption", "negative-space", "figure-ground-conflict"],
+        relationshipActions: ["juxtaposition", "repetition", "overlap", "collision", "sequence"],
+        roleLabels: { primary: "Dominant fragment", supporting: "Supporting fragment", detail: "Detail", repeated: "Repeated motif" },
         softPreferences: ["each-fragment-adds-information", "dominant-supporting-relation", "visible-joins-when-meaningful"],
         allowedDepartures: ["collision", "abrupt-scale-shift", "misregistration", "asymmetry", "high-density", "sparse-tension", "cue-conflict"],
       },
@@ -192,6 +196,8 @@
       },
       composition: {
         relations: ["image-caption", "overall-detail-context", "sequence", "grid", "margin", "indexing", "source-to-record"],
+        relationshipActions: ["overall-detail", "sequence", "contact-strip", "juxtaposition"],
+        roleLabels: { primary: "Overall view", supporting: "Evidence fragment", detail: "Detail", repeated: "Sequence entry" },
         softPreferences: ["factual-separation", "caption-legibility", "clear-provenance"],
         allowedDepartures: ["asymmetric-page", "dense-index", "fragmented-contact-sheet", "unusual-column-relationship"],
       },

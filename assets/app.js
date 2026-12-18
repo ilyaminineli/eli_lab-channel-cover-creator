@@ -168,7 +168,7 @@
   }
 
   function getSelectedImageLayer() {
-    return CoverFragments.getSelectedImageLayer(state.layers, state.selectedLayerId);
+    return getImageLayers().find((layer) => layer.id === state.selectedLayerId) || null;
   }
 
   function getImageLayers() {
@@ -301,9 +301,65 @@
       state.contrast = Number(materialLayer.imageContrast ?? 1);
       state.fragmentMaterial = materialLayer.fragmentMaterial || "source";
       state.fragmentMaterialStrength = Number(materialLayer.fragmentMaterialStrength ?? 0.28);
-      $("fragmentRole").value = imageLayer.fragmentRole || "supporting";
       $("fragmentNote").value = imageLayer.fragmentNote || "";
+      $("fragmentRelationshipNote").value = imageLayer.relationshipNote || "";
     }
+
+    const compositionPolicy = CoverFragments.getCompositionPolicy(state.familyProfile);
+    const roleSelect = $("fragmentRole");
+    const currentRole = imageLayer && imageLayer.fragmentRole || "supporting";
+    const roleChoices = compositionPolicy.allowedRoles || ["primary", "supporting", "detail"];
+    const visibleRoles = roleChoices.slice();
+    if (currentRole && !visibleRoles.includes(currentRole)) visibleRoles.push(currentRole);
+    roleSelect.replaceChildren();
+    visibleRoles.forEach((value) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = compositionPolicy.roleLabels[value] || value;
+      option.disabled = !roleChoices.includes(value);
+      roleSelect.append(option);
+    });
+    roleSelect.value = visibleRoles.includes(currentRole) ? currentRole : "supporting";
+    const relationSelect = $("fragmentRelationship");
+    const existingRelation = imageLayer && imageLayer.compositionRelation || "independent";
+    const relationChoices = compositionPolicy.allowed.slice();
+    if (existingRelation !== "independent" && !relationChoices.includes(existingRelation)) relationChoices.push(existingRelation);
+    relationSelect.replaceChildren();
+    relationChoices.forEach((value) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = compositionPolicy.labels[value] || value;
+      option.disabled = !compositionPolicy.allowed.includes(value);
+      relationSelect.append(option);
+    });
+    relationSelect.value = relationChoices.includes(existingRelation) ? existingRelation : "independent";
+    const targetSelect = $("fragmentRelationshipTarget");
+    const previousTarget = imageLayer && imageLayer.relationTargetId || "";
+    targetSelect.replaceChildren();
+    const emptyTarget = document.createElement("option");
+    emptyTarget.value = "";
+    emptyTarget.textContent = "Choose target fragment";
+    targetSelect.append(emptyTarget);
+    getImageLayers().filter((layer) => layer.id !== (imageLayer && imageLayer.id)).forEach((layer) => {
+      const option = document.createElement("option");
+      option.value = layer.id;
+      option.textContent = layer.name;
+      targetSelect.append(option);
+    });
+    targetSelect.value = previousTarget && getImageLayers().some((layer) => layer.id === previousTarget)
+      ? previousTarget : "";
+    const relationshipWarnings = CoverFragments.analyzeRelationships(state.layers, state.familyProfile);
+    $("relationshipDiagnostics").textContent = relationshipWarnings.length
+      ? relationshipWarnings.map((item) => item.severity.toUpperCase() + " / " + item.message).join(" · ")
+      : getImageLayers().length > 1
+        ? "RELATIONSHIPS CONSISTENT WITH CURRENT FAMILY RULES / artistic judgement remains yours."
+        : "ADD A SECOND FRAGMENT TO ESTABLISH A COMPOSITION RELATIONSHIP.";
+    relationSelect.disabled = !hasImage || compositionPolicy.allowed.length <= 1;
+    targetSelect.disabled = !hasImage || getImageLayers().length < 2;
+    $("fragmentRelationshipNote").disabled = !hasImage;
+    $("applyFragmentRelationship").disabled = !hasImage || getImageLayers().length < 2;
+    $("fragmentRole").disabled = !hasImage;
+    $("fragmentNote").disabled = !hasImage;
 
     const setAllowedOptions = (id, allowed) => {
       const select = $(id);
@@ -425,13 +481,18 @@
       const select = document.createElement("button");
       select.type = "button";
       select.className = "layer-select";
-      select.textContent = layer.name;
+      select.textContent = layer.type === "image"
+        ? layer.name + " / " + (layer.fragmentRole || "fragment")
+        : layer.name;
       select.disabled = layer.id === "background";
       select.addEventListener("click", () => selectLayer(layer.id));
       const flags = document.createElement("span");
       flags.className = "layer-flags";
-      flags.textContent =
-        `${layer.visible ? "" : "H"}${layer.locked ? "L" : ""}` || "·";
+      const stateFlags = `${layer.visible ? "" : "H"}${layer.locked ? "L" : ""}`;
+      const roleFlag = layer.type === "image" ? String(layer.fragmentRole || "fragment").slice(0, 1).toUpperCase() : "";
+      const relationFlag = layer.type === "image" && layer.compositionRelation && layer.compositionRelation !== "independent"
+        ? "R" : "";
+      flags.textContent = [stateFlags, roleFlag, relationFlag].filter(Boolean).join(" ") || "·";
       row.append(select, flags);
       container.append(row);
     });
@@ -915,6 +976,37 @@
       : "IMPORTED / " + valid.length + " SOURCE FILE(S) / " + getImageLayers().length + " FRAGMENTS";
   }
 
+  function applySelectedRelationship() {
+    const selected = getSelectedImageLayer();
+    if (!selected) return;
+    const relation = $("fragmentRelationship").value;
+    const targetId = $("fragmentRelationshipTarget").value;
+    if (relation !== "independent" && !targetId) {
+      $("status").textContent = "CHOOSE A TARGET FRAGMENT FOR THIS RELATIONSHIP";
+      return;
+    }
+    const policy = CoverFragments.getCompositionPolicy(state.familyProfile);
+    try {
+      const result = CoverFragments.applyRelationship(state.layers, {
+        selectedId: selected.id,
+        targetId,
+        relation,
+        note: $("fragmentRelationshipNote").value,
+        policy,
+        canvasWidth: CoverRenderer.WIDTH,
+        canvasHeight: CoverRenderer.HEIGHT,
+        gap: 28,
+      });
+      pushHistory();
+      state.layers = result.layers;
+      state.selectedLayerId = result.selectedId;
+      render();
+      $("status").textContent = "RELATIONSHIP APPLIED / " + relation.toUpperCase().replace(/-/g, " ");
+    } catch (error) {
+      $("status").textContent = "RELATIONSHIP NOT APPLIED / " + error.message;
+    }
+  }
+
   function duplicateSelectedFragment() {
     const selected = getSelectedImageLayer();
     if (!selected) return;
@@ -1071,6 +1163,7 @@
       $("fragmentMaterialStrengthValue").textContent = value.toFixed(2);
       render();
     });
+    $("applyFragmentRelationship").addEventListener("click", applySelectedRelationship);
     $("fragmentRole").addEventListener("change", (event) => {
       const layer = getSelectedImageLayer();
       if (!layer) return;

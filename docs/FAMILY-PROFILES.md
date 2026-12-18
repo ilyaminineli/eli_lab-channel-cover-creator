@@ -123,3 +123,28 @@ Old projects keep existing filter, contrast and texture choices. When a legacy p
 ## M5.3 — Fragment instances
 
 A source asset and a fragment instance are different objects. The source registry retains the original data URL and source record once. Every image layer refers to it with `sourceId`. Duplicates share the same source asset but have independent transforms, crop, role, note, layer order and—under Collage—material settings. The project stores both the asset registry and the fragment layer instances; decoded Image objects remain runtime-only.
+
+
+## M5.4 — Family-aware composition relationships
+
+Profiles now define `composition.relationshipActions` and `composition.roleLabels`. Role keys remain portable (`primary`, `supporting`, `detail`, and where supported `repeated`), while labels carry family context. Relationship actions are intersected for hybrid projects.
+
+| Family | Relationship actions |
+|---|---|
+| Archive Plate | Focus/detail, contextual pair, juxtaposition |
+| Collage | Juxtaposition, repetition, overlap, collision, sequence |
+| Document | Overall/detail, sequence, contact strip, juxtaposition |
+
+The shared layer model records `compositionRelation`, `relationTargetId`, `relationshipGroupId`, `relationshipOrder` and `relationshipNote`. These fields reference stable fragment layer IDs, not pixel copies.
+
+The relationship inspector applies editable arrangements:
+- **Focus/detail** and **overall/detail** place a smaller detail instance over the selected primary/overall frame.
+- **Contextual pair** and **juxtaposition** position two frames side by side.
+- **Sequence** places the selected frame adjacent to its target.
+- **Repetition** requires both instances to reference the same source asset.
+- **Overlap** and **collision** create intentional intersections and move the selected fragment above its target in z-order.
+- **Contact strip** arranges all image fragments in an ordered group with equal frame heights and source-preserving contain fitting.
+
+Operations do not alter the source registry or bake materials into images. Geometry remains independently editable after application. Locked fragments cannot be repositioned; contact-strip requires every image fragment to be unlocked.
+
+Relationship diagnostics are structural observations/constraints, not a quality score. They can report a missing target, a disallowed family relationship, source mismatch for repetition, multiple/no primary roles, expected overlap that no longer intersects, or an ostensibly side-by-side pair that now overlaps substantially. They do not infer the correct reading or universal eye path.

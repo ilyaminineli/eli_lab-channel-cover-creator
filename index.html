@@ -186,6 +186,18 @@
             </label>
             <p id="fragmentMaterialHint" class="hint">Per-fragment material simulations are clipped to the selected source area and remain reversible.</p>
           </div>
+          <div class="relationship-panel">
+            <p class="source-kicker">COMPOSITION RELATIONSHIP / FAMILY-AWARE</p>
+            <label>Relationship<select id="fragmentRelationship">
+              <option value="independent">Independent</option>
+            </select></label>
+            <label>Target fragment<select id="fragmentRelationshipTarget">
+              <option value="">Choose target fragment</option>
+            </select></label>
+            <label>Relationship note<textarea id="fragmentRelationshipNote" rows="2" maxlength="500" placeholder="Why do these fragments relate? Record intent, not a universal reading."></textarea></label>
+            <button id="applyFragmentRelationship" class="button secondary" type="button">Apply relationship</button>
+            <p id="relationshipDiagnostics" class="hint" role="status">Add another fragment to establish a relationship.</p>
+          </div>
         </section>
         <section class="control-section family-section" aria-labelledby="familyHeading">
           <div class="section-title">

@@ -73,3 +73,19 @@ The existing variation path carries all image fragment layers and asset referenc
 ### Migration
 
 A legacy single `imageData` project migrates to one source asset and one fragment reference. The original source record and image-layer ID are retained. New project snapshots store originals once under `imageSources`; the legacy top-level `imageData` alias is reconstructed on load for compatibility. Unreferenced assets are pruned only after their final fragment instance is removed.
+
+
+## M5.4 — Family-aware composition relationships
+
+Each built-in family declares allowed relationship actions and family-specific labels for fragment roles. A hybrid exposes only the intersection of the two relationship-action sets and role keys.
+
+Relationship metadata is attached to fragment instances:
+- `compositionRelation`
+- `relationTargetId`
+- `relationshipGroupId`
+- `relationshipOrder`
+- `relationshipNote`
+
+Arrangement actions preserve source IDs and asset data. They adjust only editable fragment geometry and, for overlap/detail/collision, z-order. Repetition is accepted only for two instances of the same source asset. Contact-strip is a whole-fragment-set operation; every member receives the same group ID and an explicit order. All frames retain their original source references and use reversible renderer operations.
+
+The relationship inspector also provides diagnostics. A warning may flag a relationship that is no longer geometrically consistent after manual edits. This is an observation, not an instruction to restore a preset; the creator may keep the departure and edit its note.

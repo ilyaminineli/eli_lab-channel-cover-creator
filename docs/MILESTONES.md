@@ -55,10 +55,12 @@ Acceptance: expose preferences as editable constraints; permit deliberate violat
 
 **M5.3 status: implemented foundation; browser acceptance remains in progress.** Source assets are stored once with provenance and can be referenced by multiple editable fragment layers. Multi-file import, independent transforms/crops, role and notes, duplication/removal, per-fragment Collage filters and source-specific grain/photocopy simulations are implemented. Variations preserve the full source-fragment set.
 
-**M5.4 next:** family-aware composition relationships and fragment arrangement studies (dominant/supporting/detail, sequence, juxtaposition, repetition, overlap and collision) with perceptual comparison, not automatic layout presets.
+**M5.4 status: implemented foundation; browser acceptance remains in progress.** Family profiles define relationship actions and role labels. The relationship inspector gates actions by the primary/secondary family intersection. Applying a relation creates editable geometry and stable target/group metadata for focus/detail, contextual pair, overall/detail, juxtaposition, repetition, overlap, collision, sequence and contact-strip arrangements. Diagnostics report structural mismatches without producing artistic scores.
+
+**M5.5 next:** perceptual comparison and relationship-aware candidate studies. Preserve authored arrangements as parents; candidates should state which relation they change and why.
 
 
-The three family profile definitions live in [FAMILY-PROFILES.md](FAMILY-PROFILES.md) and `assets/family-profiles.js`. Their full material/source schemas and mutation ranges are serialised in the project; enforcement is deliberately deferred to M5.2/M5.3.
+The three editable family profiles live in [FAMILY-PROFILES.md](FAMILY-PROFILES.md) and `assets/family-profiles.js`. Source/material permissions are enforced by M5.2/M5.3, and composition relationship actions are family-gated by M5.4.
 
 The families are not colour palettes or layout presets:
 - **ARCHIVE PLATE:** genuine source fragment; source fidelity; purposeful plate geometry; sparse editable annotation; room for negative space; no invented archive marks or routine image distress.
@@ -81,6 +83,11 @@ Exit checks:
 - Archive Plate and Document retain shared/source-preserving material policy.
 - Removing a fragment preserves a source while any instance still references it.
 - Project migration and variation candidates preserve all source and fragment references.
+- Each family defines relationship actions and role labels; hybrid actions use intersection.
+- Relationships store target fragment IDs, group identity, order and creator note.
+- Applying a relationship changes editable geometry/z-order, not source pixels or asset identity.
+- Repetition requires shared source identity; contact strips retain group/order metadata.
+- Relationship diagnostics distinguish family constraints from perceptual observations without ranking artistic quality.
 - Forbidden treatments are suspended at render time without deleting saved settings or mutating the source.
 - Global textures are unavailable where the renderer cannot apply them per fragment.
 - Material-rule overrides require a recorded reason and remain reversible.

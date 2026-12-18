@@ -605,3 +605,6 @@ input:disabled, select:disabled, textarea:disabled { opacity:.58; cursor:not-all
 .fragment-panel .source-kicker { margin:0 0 8px; color:var(--accent); font:9px var(--mono); letter-spacing:.1em; }
 .fragment-panel .hint { margin:6px 0 10px; }
 .source-record-panel, .fragment-panel { min-width:0; }
+
+.layer-flags { min-width:34px; max-width:58px; font-size:8px; white-space:nowrap; }
+.relationship-panel .hint { overflow-wrap:anywhere; }

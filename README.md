@@ -12,7 +12,7 @@ The studio is family-first, not template-first. Its three visual families are di
 - **COLLAGE** — authentic fragments, juxtaposition, visible joins, repetition, interruption and material contrast.
 - **DOCUMENT** — genuine documentary images, verified captions, provenance and page/index/contact-sheet logic.
 
-M5.1 stores editable, versioned family profile snapshots in each project. The selected family does not automatically restyle existing layers. Hybrid projects record primary and secondary family logic. Full material permissions and mutation enforcement are later work (M5.2 onward).
+M5.1 stores editable, versioned family profile snapshots in each project. M5.2 enforces family-specific source/material permissions; M5.3 separates original assets from fragment instances; M5.4 adds family-gated composition relationships. Family selection does not automatically restyle existing layers, and hybrid projects record primary and secondary logic.
 
 ## Current implementation
 
@@ -46,7 +46,7 @@ npm test
 
 ## Development
 
-Family profiles are data, not preset layouts. M5.1 provides profile selection and project snapshots. M5.2 enforces source/material permissions. M5.3 separates original source assets from independently editable fragment instances and enables per-fragment Collage material simulations.
+Family profiles are data, not preset layouts. M5.1 provides profile selection and project snapshots. M5.2 enforces source/material permissions. M5.3 separates original source assets from independently editable fragment instances and enables per-fragment Collage material simulations. M5.4 adds family-gated relationship actions and editable fragment arrangements.
 
 See [docs/FAMILY-PROFILES.md](docs/FAMILY-PROFILES.md), [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md), [docs/MILESTONES.md](docs/MILESTONES.md), [docs/PROCEDURAL-VISION.md](docs/PROCEDURAL-VISION.md), and [docs/METADATA.md](docs/METADATA.md).
 
@@ -62,7 +62,7 @@ The imported source remains embedded in its original form. Per-layer source reco
 - Whole-canvas texture overlays remain unavailable under family rules because they cannot yet be applied per fragment.
 - Legacy material choices are preserved and explicitly marked for review.
 
-See [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md). M5.3 will extend the same policy model to multiple fragments and per-fragment material passes.
+See [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md) for the implemented multi-fragment model and family material rules.
 
 
 ## M5.3 — Multiple fragments and per-fragment materials
@@ -76,4 +76,16 @@ See [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md). M5.3 will ex
 - Variation candidates preserve all source fragments and their references.
 - Project JSON stores each original once under `imageSources`; decoded images are loaded at runtime.
 
-See [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md). M5.4 addresses family-aware fragment relationships and composition studies.
+See [docs/FAMILY-PROFILES.md](docs/FAMILY-PROFILES.md) and [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md) for relationship policies and source preservation.
+
+
+## M5.4 — Family-aware composition relationships
+
+The relationship inspector exposes only the actions shared by the active family/hybrid:
+- Archive Plate: focus/detail, contextual pair and juxtaposition.
+- Collage: juxtaposition, repetition, overlap, collision and sequence.
+- Document: overall/detail, sequence, contact strip and juxtaposition.
+
+Arrangements operate on editable fragment frames and z-order. They store target/group/order metadata, preserve original source references and remain adjustable. Repetition requires shared source identity. Contact strips arrange all fragments into a grouped, ordered sequence. Structural diagnostics report relationship inconsistencies without ranking aesthetic quality.
+
+See [docs/FAMILY-PROFILES.md](docs/FAMILY-PROFILES.md) and [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md). M5.5 moves toward relationship-aware comparison, not fixed templates.
