@@ -4,11 +4,140 @@
   const WIDTH = 1280;
   const HEIGHT = 720;
   const TYPEFACES = {
-    serif: 'Georgia, "Times New Roman", "Noto Serif JP", serif',
-    mono: '"IBM Plex Mono", "Noto Sans Mono", ui-monospace, monospace',
-    sans: 'Inter, "Noto Sans", "Noto Sans JP", Arial, sans-serif',
-    condensed: '"Arial Narrow", "Roboto Condensed", Impact, sans-serif',
+    serif: '"Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif',
+    sans: '"Noto Sans JP", "Yu Gothic", "Hiragino Kaku Gothic ProN", Arial, sans-serif',
+    condensed: '"Roboto Condensed", "Arial Narrow", "Noto Sans JP", sans-serif',
+    mono: '"IBM Plex Mono", "Noto Sans Mono", "SFMono-Regular", Consolas, monospace',
   };
+
+  const TYPE_ROLES = {
+    display: {
+      label: "Display",
+      defaultFace: "serif",
+      faces: ["serif", "sans", "condensed", "mono"],
+      minSize: 30,
+      maxLines: 2,
+    },
+    supporting: {
+      label: "Supporting",
+      defaultFace: "serif",
+      faces: ["serif", "sans", "mono"],
+      minSize: 17,
+      maxLines: 2,
+    },
+    metadata: {
+      label: "Metadata",
+      defaultFace: "mono",
+      faces: ["mono", "sans"],
+      minSize: 10,
+      maxLines: 1,
+    },
+  };
+
+  const TYPE_RHYTHMS = {
+    balanced: {
+      label: "Balanced", titleScale: 1, titleTracking: -0.65, titleLeading: 1.08,
+      titleWeight: 650, supportScale: 1, supportTracking: 0.35, supportLeading: 1.2,
+      supportWeight: 500, supportOffsetX: 0, supportOffsetY: 0, metaScale: 1, metaTracking: 0.35,
+    },
+    open: {
+      label: "Open", titleScale: 1.02, titleTracking: 0.1, titleLeading: 1.18,
+      titleWeight: 600, supportScale: 1.04, supportTracking: 1.05, supportLeading: 1.28,
+      supportWeight: 400, supportOffsetX: 0, supportOffsetY: 8, metaScale: 0.98, metaTracking: 0.65,
+    },
+    compressed: {
+      label: "Compressed", titleScale: 0.98, titleTracking: -1.35, titleLeading: 1.0,
+      titleWeight: 700, supportScale: 0.92, supportTracking: -0.1, supportLeading: 1.12,
+      supportWeight: 600, supportOffsetX: 0, supportOffsetY: -3, metaScale: 0.92, metaTracking: 0.15,
+    },
+    offbeat: {
+      label: "Offbeat", titleScale: 1.06, titleTracking: -0.35, titleLeading: 1.06,
+      titleWeight: 700, supportScale: 1.1, supportTracking: 0.15, supportLeading: 1.24,
+      supportWeight: 400, supportOffsetX: 16, supportOffsetY: 12, metaScale: 0.96, metaTracking: 0.7,
+    },
+  };
+
+  const TYPE_BASE_SIZES = {
+    editorial: 80, specimen: 86, split: 72, signal: 100, monument: 112,
+  };
+
+  function applyTypographySystem(state, layers) {
+    const rhythm = TYPE_RHYTHMS[state.typeRhythm] || TYPE_RHYTHMS.balanced;
+    const face = (key, fallback) => TYPEFACES[state[key]] || TYPEFACES[fallback];
+    const layer = (id) => layers.find((item) => item.id === id);
+    const title = layer("title");
+    const supporting = layer("subtitle");
+    const eyebrow = layer("eyebrow");
+    const credit = layer("creditLine");
+    const rule = layer("accent-rule");
+    const alignment = state.layout === "monument" ? "center" : state.alignment || "left";
+
+    if (title) {
+      title.style = {
+        ...title.style,
+        fontFamily: face("titleTypeface", "serif"),
+        fontSize: (TYPE_BASE_SIZES[state.layout] || TYPE_BASE_SIZES.editorial) *
+          Number(state.titleScale ?? 1) * rhythm.titleScale,
+        minFontSize: TYPE_ROLES.display.minSize,
+        maxLines: TYPE_ROLES.display.maxLines,
+        fontWeight: rhythm.titleWeight,
+        lineHeight: rhythm.titleLeading,
+        letterSpacing: rhythm.titleTracking + Number(state.titleTrackingAdjust || 0),
+        autoFit: true,
+        align: alignment,
+      };
+    }
+    if (supporting && title) {
+      supporting.x = title.x + rhythm.supportOffsetX;
+      supporting.y = (rule ? rule.y : 488) + 34 + rhythm.supportOffsetY;
+      supporting.width = title.width;
+      supporting.style = {
+        ...supporting.style,
+        fontFamily: face("supportTypeface", "serif"),
+        fontSize: 30 * rhythm.supportScale * Number(state.supportScale ?? 1),
+        minFontSize: TYPE_ROLES.supporting.minSize,
+        maxLines: TYPE_ROLES.supporting.maxLines,
+        fontWeight: rhythm.supportWeight,
+        lineHeight: rhythm.supportLeading,
+        letterSpacing: rhythm.supportTracking + Number(state.supportTrackingAdjust || 0),
+        autoFit: true,
+        align: alignment,
+      };
+    }
+    [eyebrow, credit].forEach((item) => {
+      if (!item) return;
+      item.style = {
+        ...item.style,
+        fontFamily: face("metaTypeface", "mono"),
+        autoFit: true,
+        maxLines: TYPE_ROLES.metadata.maxLines,
+      };
+    });
+    if (eyebrow) {
+      eyebrow.style.fontSize = 17 * rhythm.metaScale;
+      eyebrow.style.minFontSize = TYPE_ROLES.metadata.minSize;
+      eyebrow.style.fontWeight = 400;
+      eyebrow.style.lineHeight = 1.25;
+      eyebrow.style.letterSpacing = 2.1 * rhythm.metaScale;
+      eyebrow.style.align = alignment;
+    }
+    if (credit) {
+      credit.style.fontSize = 14 * rhythm.metaScale;
+      credit.style.minFontSize = TYPE_ROLES.metadata.minSize;
+      credit.style.fontWeight = 400;
+      credit.style.lineHeight = 1.2;
+      credit.style.letterSpacing = rhythm.metaTracking + Number(state.metaTrackingAdjust || 0);
+      credit.style.align = alignment;
+    }
+    if (rule && title) {
+      rule.x = alignment === "right"
+        ? title.x + title.width - rule.width
+        : alignment === "center"
+          ? title.x + (title.width - rule.width) / 2
+          : title.x;
+    }
+    return layers;
+  }
 
   // The default deliberately combines dark chromatic surfaces with mineral yellow,
   // violet and bone. It avoids treating pink/blue as a universal binary vocabulary.
@@ -138,32 +267,6 @@
       height: HEIGHT,
       opacity: 0.22,
       editable: false,
-    });
-
-    // Quiet chromatic geometry gives the dark palette depth without imposing a single motif.
-    add("field-violet", "Violet field", "ellipse", {
-      x: 930,
-      y: -130,
-      width: 540,
-      height: 540,
-      opacity: 0.12,
-      style: { themeToken: "secondary" },
-    });
-    add("field-mineral", "Mineral field", "ellipse", {
-      x: 1040,
-      y: 395,
-      width: 410,
-      height: 410,
-      opacity: 0.1,
-      style: { themeToken: "tertiary" },
-    });
-    add("field-ochre", "Ochre field", "ellipse", {
-      x: 670 + random() * 170,
-      y: 510 + random() * 90,
-      width: 210 + random() * 90,
-      height: 210 + random() * 90,
-      opacity: 0.055,
-      style: { themeToken: "rust" },
     });
 
     const layout = state.layout || "editorial";
@@ -299,7 +402,7 @@
       text: state.eyebrow || "eli_lab",
       style: {
         ...defaultTextStyle,
-        fontFamily: TYPEFACES.mono,
+        fontFamily: TYPEFACES[state.metaTypeface] || TYPEFACES.mono,
         fontWeight: 400,
         fontSize: 17,
         minFontSize: 11,
@@ -314,16 +417,7 @@
       text: state.title || "さよならもなく",
       style: {
         ...defaultTextStyle,
-        fontSize:
-          (layout === "monument"
-            ? 112
-            : layout === "signal"
-              ? 100
-              : layout === "specimen"
-                ? 86
-                : layout === "split"
-                  ? 72
-                  : 80) * (state.titleScale || 1),
+        fontSize: TYPE_BASE_SIZES[layout] || TYPE_BASE_SIZES.editorial,
         minFontSize: 32,
         fontWeight: 700,
         lineHeight: 1.12,
@@ -364,7 +458,7 @@
       text: state.subtitle || "WITHOUT FAREWELL",
       style: {
         ...defaultTextStyle,
-        fontFamily: TYPEFACES.serif,
+        fontFamily: TYPEFACES[state.supportTypeface] || TYPEFACES.serif,
         fontSize: 30,
         minFontSize: 18,
         fontWeight: 500,
@@ -382,7 +476,7 @@
       text: state.creditLine || "知声 (Chis-A) · VoiSona / ORIGINAL SONG",
       style: {
         ...defaultTextStyle,
-        fontFamily: TYPEFACES.mono,
+        fontFamily: TYPEFACES[state.metaTypeface] || TYPEFACES.mono,
         fontSize: 14,
         minFontSize: 10,
         fontWeight: 400,
@@ -417,6 +511,7 @@
         style: { themeToken: "muted" },
       });
     }
+    applyTypographySystem(state, layers);
     return layers;
   }
 
@@ -450,37 +545,115 @@
       }));
   }
 
+  const NO_LINE_START =
+    /^[、。，．？！…：；・ー〜～）］｝〉》」』】〕〙〗〟’”ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶ]/u;
+  const NO_LINE_END = /[（［｛〈《「『【〔〘〖〝‘“]$/u;
+
+  function graphemes(text) {
+    const value = String(text ?? "");
+    if (typeof Intl !== "undefined" && Intl.Segmenter) {
+      return Array.from(
+        new Intl.Segmenter("ja", { granularity: "grapheme" }).segment(value),
+        (item) => item.segment,
+      );
+    }
+    return Array.from(value);
+  }
+
   function splitIntoWords(text) {
     return String(text ?? "")
       .split("\n")
-      .map((line) => ({
-        tokens: /\s/.test(line) ? line.trim().split(/\s+/) : Array.from(line),
-        joiner: /\s/.test(line) ? " " : "",
-      }));
+      .map((paragraph) => {
+        if (!paragraph) return { tokens: [], empty: true };
+        if (typeof Intl !== "undefined" && Intl.Segmenter) {
+          return {
+            tokens: Array.from(
+              new Intl.Segmenter("ja", { granularity: "word" }).segment(paragraph),
+              (item) => item.segment,
+            ),
+            empty: false,
+          };
+        }
+        return {
+          tokens: paragraph.match(/\s+|[^\s]+/gu) || [paragraph],
+          empty: false,
+        };
+      });
+  }
+
+  function measureRun(ctx, text, letterSpacing) {
+    const count = graphemes(text).length;
+    return ctx.measureText(text).width + Math.max(0, count - 1) * letterSpacing;
   }
 
   function wrapText(ctx, text, maxWidth, letterSpacing = 0) {
     const result = [];
-    for (const segment of splitIntoWords(text)) {
-      if (!segment.tokens.length || segment.tokens[0] === "") {
+    const limit = Math.max(1, Number(maxWidth) || 1);
+    const appendLongToken = (initialLine, token) => {
+      let line = initialLine;
+      for (const glyph of graphemes(token)) {
+        const candidate = line + glyph;
+        if (!line || measureRun(ctx, candidate, letterSpacing) <= limit) {
+          line = candidate;
+          continue;
+        }
+        const previous = graphemes(line);
+        const last = previous[previous.length - 1] || "";
+        if (NO_LINE_START.test(glyph) && previous.length > 1) {
+          result.push(previous.slice(0, -1).join("").trimEnd());
+          line = last + glyph;
+        } else if (NO_LINE_END.test(last) && previous.length > 1) {
+          result.push(previous.slice(0, -1).join("").trimEnd());
+          line = last + glyph;
+        } else if (NO_LINE_START.test(glyph) && last) {
+          line += glyph;
+        } else {
+          result.push(line.trimEnd());
+          line = glyph;
+        }
+      }
+      return line;
+    };
+
+    for (const paragraph of splitIntoWords(text)) {
+      if (paragraph.empty) {
         result.push("");
         continue;
       }
       let line = "";
-      for (const token of segment.tokens) {
-        const candidate = line ? line + segment.joiner + token : token;
-        const glyphs = Array.from(candidate).length;
-        const width =
-          ctx.measureText(candidate).width +
-          Math.max(0, glyphs - 1) * letterSpacing;
-        if (line && width > maxWidth) {
-          result.push(line);
-          line = token;
-        } else {
-          line = candidate;
+      for (const token of paragraph.tokens) {
+        if (/^\s+$/u.test(token)) {
+          if (!line) continue;
+          if (measureRun(ctx, line + token, letterSpacing) <= limit) {
+            line += token;
+          } else {
+            result.push(line.trimEnd());
+            line = "";
+          }
+          continue;
         }
+        if (!line) {
+          line = appendLongToken("", token);
+          continue;
+        }
+        if (measureRun(ctx, line + token, letterSpacing) <= limit) {
+          line += token;
+          continue;
+        }
+        let carry = "";
+        const first = graphemes(token)[0] || "";
+        const last = graphemes(line).slice(-1)[0] || "";
+        if (NO_LINE_END.test(last) || NO_LINE_START.test(first)) {
+          const parts = graphemes(line);
+          if (parts.length > 1) {
+            carry = parts.pop();
+            line = parts.join("");
+          }
+        }
+        if (line) result.push(line.trimEnd());
+        line = appendLongToken(carry, token);
       }
-      result.push(line);
+      if (line || !result.length) result.push(line.trimEnd());
     }
     return result.length ? result : [""];
   }
@@ -505,9 +678,11 @@
           ctx.measureText(line).width +
           Math.max(0, Array.from(line).length - 1) * letterSpacing,
       );
+      const maxLines = Math.max(1, Number(style.maxLines) || Infinity);
       const fits =
         Math.max(0, ...widths) <= maxWidth + 0.5 &&
-        lines.length * lineHeight <= maxHeight + 0.5;
+        lines.length * lineHeight <= maxHeight + 0.5 &&
+        lines.length <= maxLines;
       if (fits || !style.autoFit || fontSize <= minFontSize) break;
       fontSize = Math.max(minFontSize, fontSize - 1);
     }
@@ -518,10 +693,12 @@
         ctx.measureText(line).width +
         Math.max(0, Array.from(line).length - 1) * letterSpacing,
     );
+    const maxLines = Math.max(1, Number(style.maxLines) || Infinity);
     const overflow =
       Math.max(0, ...widths) > maxWidth + 0.5 ||
-      lines.length * lineHeight > maxHeight + 0.5;
-    return { lines, fontSize, lineHeight, widths, overflow };
+      lines.length * lineHeight > maxHeight + 0.5 ||
+      lines.length > maxLines;
+    return { lines, fontSize, lineHeight, widths, maxLines, overflow };
   }
 
   function getTextFitReport(ctx, layers) {
@@ -840,12 +1017,17 @@
     WIDTH,
     HEIGHT,
     TYPEFACES,
+    TYPE_ROLES,
+    TYPE_RHYTHMS,
     PALETTES,
     clone,
     seededRandom,
     makeLayer,
     createDefaultLayers,
+    applyTypographySystem,
     normalizeLayers,
+    graphemes,
+    splitIntoWords,
     wrapText,
     measureTextLayout,
     getTextFitReport,
