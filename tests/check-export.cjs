@@ -16,7 +16,7 @@ for (const token of [
   'blob.type !== mime',
   'exportCover("png")',
   'exportCover("jpeg")',
-  'function getExportDimensions()',
+  'const getExportDimensions = () => {',
   '3840: { width: 3840, height: 2160 }',
   '1280: { width: 1280, height: 720 }',
   '320: { width: 320, height: 180 }',
