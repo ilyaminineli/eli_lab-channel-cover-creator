@@ -97,7 +97,8 @@
   let drag = null;
   let snapGuides = null;
   const preview = $("preview");
-  const smallPreview = $("smallPreview");
+  const scalePreview320 = $("scalePreview320");
+  const scalePreview160 = $("scalePreview160");
   const bindings = {
     title: "title",
     subtitle: "subtitle",
@@ -462,7 +463,9 @@
       showGrid: gridEnabled,
       snapGuides,
     });
-    CoverRenderer.render(smallPreview, state);
+    // Reduced proofs render the artwork only: editor overlays stay in the interactive canvas.
+    CoverRenderer.render(scalePreview320, state);
+    CoverRenderer.render(scalePreview160, state);
     updateLayerList();
     updateInspector();
     updateFitWarnings();
@@ -1504,21 +1507,33 @@
       reader.readAsText(file);
       event.target.value = "";
     });
-    const exportStatus = (blob, format) => {
+    const getExportDimensions = () => {
+      const width = Number($("exportResolution").value);
+      const dimensions = {
+        3840: { width: 3840, height: 2160 },
+        1280: { width: 1280, height: 720 },
+        320: { width: 320, height: 180 },
+        160: { width: 160, height: 90 },
+      };
+      return dimensions[width] || dimensions[3840];
+    };
+
+    const exportStatus = (blob, format, dimensions) => {
       const sizeMb = blob.size / (1024 * 1024);
       const overLimit = sizeMb > 50;
       const formatName = format.toUpperCase();
+      const sizeLabel = `${dimensions.width} × ${dimensions.height}`;
       const quality = format === "jpeg" ? ` / QUALITY ${$("jpegQuality").value}%` : "";
       $("status").textContent = overLimit
-        ? `EXPORTED ${formatName} / 3840 × 2160${quality} / ${sizeMb.toFixed(1)} MB — OVER YOUTUBE'S 50 MB LIMIT`
-        : `EXPORTED ${formatName} / 3840 × 2160${quality} / ${sizeMb.toFixed(1)} MB`;
+        ? `EXPORTED ${formatName} / ${sizeLabel}${quality} / ${sizeMb.toFixed(1)} MB — OVER YOUTUBE'S 50 MB LIMIT`
+        : `EXPORTED ${formatName} / ${sizeLabel}${quality} / ${sizeMb.toFixed(1)} MB`;
     };
 
-    function renderExportBlob(format, quality) {
+    function renderExportBlob(format, quality, dimensions) {
       return new Promise((resolve, reject) => {
         const output = document.createElement("canvas");
-        output.width = CoverRenderer.WIDTH * 3;
-        output.height = CoverRenderer.HEIGHT * 3;
+        output.width = dimensions.width;
+        output.height = dimensions.height;
         state.colors = currentPalette();
         CoverRenderer.render(output, state);
         const mime = format === "jpeg" ? "image/jpeg" : "image/png";
@@ -1538,13 +1553,15 @@
 
     async function exportCover(format) {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      const quality = Math.max(0.1, Math.min(1, Number($("jpegQuality").value) / 100));
-      $("status").textContent = `EXPORTING ${format.toUpperCase()} / 3840 × 2160`;
+      const quality = Math.max(0.6, Math.min(1, Number($("jpegQuality").value) / 100));
+      const dimensions = getExportDimensions();
+      const sizeLabel = `${dimensions.width} × ${dimensions.height}`;
+      $("status").textContent = `EXPORTING ${format.toUpperCase()} / ${sizeLabel}`;
       try {
-        const blob = await renderExportBlob(format, quality);
+        const blob = await renderExportBlob(format, quality, dimensions);
         const extension = format === "jpeg" ? "jpg" : "png";
-        download(blob, `eli-lab-cover-3840x2160.${extension}`);
-        exportStatus(blob, format);
+        download(blob, `eli-lab-cover-${dimensions.width}x${dimensions.height}.${extension}`);
+        exportStatus(blob, format, dimensions);
       } catch (error) {
         $("status").textContent = "EXPORT FAILED — " + (error && error.message ? error.message : "TRY AGAIN");
       }

@@ -109,23 +109,32 @@ Exit checks:
 
 ## M6 — Production & Export
 
-**M6.1 status: implemented; browser acceptance remains pending.** The editor exports 3840 × 2160 PNG (lossless) and JPEG (quality adjustable from 60–100%, default 92%). Both formats use the same shared renderer and wait for fonts. Output MIME type is checked so unsupported JPEG encoding cannot silently download as a PNG with a JPG extension. Exports report actual file size and warn above the 50 MB YouTube desktop upload limit.
+**M6.1 status: implemented; browser acceptance remains pending.** The editor exports PNG (lossless) and JPEG (quality adjustable from 60–100%, default 92%). Both formats use the same renderer and wait for fonts. Output MIME type is validated, filenames match the actual format and selected dimensions, and file sizes are reported with a format-neutral 50 MB warning.
+
+**M6.2 status: implemented; browser acceptance remains pending.** The working canvas remains 1280 × 720. Live reduced proofs render at exact 320 × 180 and 160 × 90 dimensions from the same 1280 × 720 composition space. They are full-frame, uncropped and exclude editor selection/grid/snap overlays. The editor view's overlays are explicitly distinguished from clean export proofs. PNG and JPEG export can target 3840 × 2160, 1280 × 720, 320 × 180 or 160 × 90; the chosen dimensions are reflected in the filename and status.
 
 **Remaining M6 work:**
-- M6.2 — Reduced-size inspection/export: exact 1280 × 720, 320 × 180 and 160 × 90 render previews, with scale and conditions visible.
 - M6.3 — Family-aware safe-area diagnostics: configurable safe zones and explicit technical contact warnings without aesthetic scoring.
 - M6.4 — Portable project bundle: project JSON plus original source assets, manifest, integrity hashes and import validation.
 - M6.5 — Batch export: only after portable bundles and per-project export settings are stable.
 
 M6.1 acceptance:
 - PNG and JPEG export at exactly 3840 × 2160 from the same authored state.
-- PNG remains lossless/default; JPEG quality control is an export setting and does not mutate project composition.
+- PNG remains lossless; JPEG quality control is an export setting and does not mutate project composition.
 - JPEG quality is clamped to 60–100%; the selected value is shown next to the slider.
 - Browser encoder MIME type is validated before download.
 - Filename extension matches actual output format.
 - File size is reported and the 50 MB warning is format-neutral.
 - Font readiness is awaited before either format renders.
-- Browser interaction and cross-browser encoder acceptance remain a release check.
+
+M6.2 acceptance:
+- Working canvas uses 1280 × 720 coordinates.
+- Clean full-frame proofs use exact 320 × 180 and 160 × 90 backing dimensions and update after every composition render.
+- Reduced proofs exclude editor selection, grid and snap overlays; their rendering conditions are visible beside the previews.
+- Export size selector offers 3840 × 2160, 1280 × 720, 320 × 180 and 160 × 90.
+- PNG/JPEG exports use the selected exact dimensions and match the output filename and status.
+- Size selection does not alter project state, layer geometry, source assets or variation parent state.
+- Browser interaction, small-scale perceptual review and cross-browser encoder acceptance remain a release check.
 
 ## M7 — Procedural Vision Engine
 

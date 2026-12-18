@@ -447,16 +447,25 @@
             />
           </div>
           <div class="export-controls">
+            <label class="export-resolution" for="exportResolution">
+              <span>Output size</span>
+              <select id="exportResolution">
+                <option value="3840" selected>3840 × 2160 / 4K</option>
+                <option value="1280">1280 × 720 / Working</option>
+                <option value="320">320 × 180 / Medium</option>
+                <option value="160">160 × 90 / Small</option>
+              </select>
+            </label>
             <div class="button-row">
-              <button id="exportPng" class="button export">Export PNG · 3840 × 2160</button>
-              <button id="exportJpeg" class="button secondary">Export JPG · 3840 × 2160</button>
+              <button id="exportPng" class="button export">Export PNG</button>
+              <button id="exportJpeg" class="button secondary">Export JPG</button>
             </div>
             <label class="export-quality" for="jpegQuality">
               <span>JPEG quality</span>
               <output id="jpegQualityValue" for="jpegQuality">92%</output>
             </label>
             <input id="jpegQuality" type="range" min="60" max="100" step="1" value="92" />
-            <p class="help-text">JPEG is lossy; PNG remains the default lossless export.</p>
+            <p class="help-text">PNG is lossless. JPEG quality applies only to JPG exports. Output dimensions are exact.</p>
           </div>
         </section>
         <footer class="panel-foot">
@@ -490,13 +499,27 @@
             ><span class="dimension">1280 × 720</span>
           </div>
         </div>
-        <div class="stage-foot">
-          <span>PREVIEW AT REDUCED SIZE</span>
-          <div class="thumbnail">
-            <canvas id="smallPreview" width="320" height="180"></canvas>
+        <section class="scale-inspector" aria-labelledby="scaleInspectionTitle">
+          <div class="scale-inspector-head">
+            <div>
+              <p class="kicker">REDUCED-SCALE PROOFS</p>
+              <h3 id="scaleInspectionTitle">Scale inspection</h3>
+            </div>
+            <p class="scale-conditions">Full-frame 16:9 · same 1280 × 720 composition space · no crop. Reduced proofs exclude editor selection, grid and snap overlays.</p>
           </div>
-          <span>1280 × 720 PX</span>
-        </div>
+          <div class="scale-proof-grid">
+            <figure class="scale-proof" data-scale="320">
+              <figcaption><strong>320 × 180</strong><span>MEDIUM</span></figcaption>
+              <canvas id="scalePreview320" width="320" height="180" aria-label="Clean reduced-size cover proof at 320 by 180 pixels"></canvas>
+              <p>Quarter-scale render · full composition</p>
+            </figure>
+            <figure class="scale-proof" data-scale="160">
+              <figcaption><strong>160 × 90</strong><span>SMALL</span></figcaption>
+              <canvas id="scalePreview160" width="160" height="90" aria-label="Clean reduced-size cover proof at 160 by 90 pixels"></canvas>
+              <p>Eighth-scale render · full composition</p>
+            </figure>
+          </div>
+        </section>
         <section
           id="variationGallery"
           class="variation-gallery"

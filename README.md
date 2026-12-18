@@ -16,7 +16,7 @@ M5.1 stores editable, versioned family profile snapshots in each project. M5.2 e
 
 ## Current implementation
 
-- Browser-based 16:9 composition editor, 1280 × 720 preview and 3840 × 2160 PNG (lossless) and quality-adjustable JPEG export for YouTube.
+- Browser-based 16:9 composition editor, 1280 × 720 preview and 3840 × 2160 PNG (lossless) and quality-adjustable JPEG export, plus exact 1280 × 720, 320 × 180 and 160 × 90 inspection/export sizes.
 - Independently editable composition layers with stable IDs, ordering, visibility and locks.
 - Canvas selection, drag positioning, keyboard nudging, numeric geometry and alignment actions.
 - Grid and edge snapping, selected-object guides and text-fit/overflow warnings.
@@ -91,13 +91,17 @@ Arrangements operate on editable fragment frames and z-order. They store target/
 See [docs/FAMILY-PROFILES.md](docs/FAMILY-PROFILES.md) and [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md). M5.5 moves toward relationship-aware comparison, not fixed templates.
 
 
-## M6.1 — PNG and JPEG export
-
-The export panel offers lossless PNG and quality-adjustable JPEG at 3840 × 2160. JPEG quality is adjustable from 60–100% (default 92%) and is an export setting, not a composition mutation. The encoder MIME type is checked before download and the filename matches the actual format. Browser-level encoder acceptance remains pending.
-
-
 ## M5.5 — Perceptual comparison studies
 
 The current composition is captured as a study parent. Candidates remain in deterministic seed order and record exact changes, family context and preserved source/text/metadata invariants. Relationship candidates use the existing family relationship policy and store before/after geometry and z-order. Pin, exclude/reinstate, remix, apply and restore-parent keep alternatives connected to their original parent.
 
 Each candidate supports manual perceptual notes and inspection at 1280 × 720, 320 × 180 and 160 × 90. Technical text-fit/safe-margin diagnostics and relationship-structure observations are separate. No composite score or automatic winner rank is used. Browser-level acceptance remains pending.
+
+
+## M6.1 — PNG and JPEG export
+
+The export panel offers lossless PNG and quality-adjustable JPEG at 3840 × 2160. JPEG quality is adjustable from 60–100% (default 92%) and is an export setting, not a composition mutation. The encoder MIME type is checked before download and the filename matches the actual format. Browser-level encoder acceptance remains pending.
+
+## M6.2 — Reduced-size inspection and export
+
+The working canvas uses 1280 × 720 composition coordinates. Live 320 × 180 and 160 × 90 proofs render independently from the same composition, without crop or editor selection/grid/snap overlays. The export size selector offers 3840 × 2160, 1280 × 720, 320 × 180 and 160 × 90 for both PNG and JPEG. Size is a delivery choice and does not modify project state. Browser-level small-scale review remains pending.
