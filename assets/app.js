@@ -46,7 +46,7 @@
     projectVersion: 3,
     title: "さよならもなく",
     subtitle: "WITHOUT FAREWELL",
-    eyebrow: "ELI LAB / ORIGINAL MUSIC VIDEO",
+    eyebrow: "eli_lab",
     creditLine: "知声 (Chis-A) · VoiSona / ORIGINAL SONG",
     titleScale: 1,
     imageScale: 1,
@@ -652,18 +652,22 @@
   }
 
   let variationCandidates = [];
-  function generateVariationSet() {
+  async function generateVariationSet() {
     if ($("variationScope").value === "image" && !state.imageData) {
       $("variationGallery").hidden = true;
       $("variationResults").replaceChildren();
       $("status").textContent = "ADD AN IMAGE TO VARY IMAGE TREATMENT";
       return;
     }
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const metricsCanvas = document.createElement("canvas");
+    const metricsContext = metricsCanvas.getContext("2d");
     variationCandidates = CoverVariation.generateCandidates(state, {
       count: Number($("variationCount").value || 6),
       mode: $("variationMode").value,
       scope: $("variationScope").value,
       strength: Number($("variationStrength").value || 0.45),
+      context: metricsContext,
     });
     const container = $("variationResults");
     container.replaceChildren();
@@ -680,9 +684,16 @@
       };
       CoverRenderer.render(canvas, previewState);
       const heading = document.createElement("h3");
-      heading.textContent = `${String(index + 1).padStart(2, "0")} / ${candidate.mode.toUpperCase()}`;
+      heading.textContent = "RANK " + String(candidate.rank).padStart(2, "0") + " / " + candidate.evaluation.overall + " POINTS";
       const summary = document.createElement("p");
-      summary.textContent = `${candidate.changes.join(" · ")} / SEED ${candidate.state.seed}`;
+      const evaluation = candidate.evaluation;
+      summary.textContent =
+        "QUALITY " + evaluation.quality +
+        " / DISTINCT " + evaluation.distinctiveness +
+        " / FIT " + evaluation.fit +
+        " / HIERARCHY " + evaluation.hierarchy +
+        " / SPACING " + evaluation.spacing +
+        " · " + evaluation.notes.join(" · ");
       const apply = document.createElement("button");
       apply.type = "button"; apply.className = "button secondary";
       apply.textContent = "Use this variation";
