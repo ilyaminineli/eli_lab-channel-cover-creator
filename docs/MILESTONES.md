@@ -27,7 +27,7 @@ Acceptance still needed: browser-level interaction tests; preview/export pixel c
 
 ## M2 — Typography Laboratory
 
-**Status: next refinement.** The base editor already separates display, supporting and metadata roles, uses Japanese-capable fallback stacks, and waits for browser font readiness before export. Next: role-specific type choices, tracking/leading controls and saved typography presets.
+**Status: next refinement.** The base editor already separates display, supporting and metadata roles, uses Japanese-capable fallback stacks, and waits for browser font readiness before export. The default Japanese reference title is sized to remain on one line in the editorial layout. Next: role-specific type choices, tracking/leading controls and saved typography presets.
 
 Initial direction: display alternatives include Roboto Slab and DM Serif Display; supporting text Inter or Space Grotesk; metadata IBM Plex Mono. Keep choices editable and verify actual font licences before bundling.
 

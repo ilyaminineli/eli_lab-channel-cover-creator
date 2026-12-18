@@ -102,6 +102,11 @@ const fakeContext = {
 };
 const fit = Engine.measureTextLayout(fakeContext, titleLayer);
 assert.ok(fit.lines.length >= 1);
+assert.equal(
+  fit.lines.length,
+  1,
+  "the default Japanese cover title should stay on one line at thumbnail scale",
+);
 assert.ok(fit.fontSize <= titleLayer.style.fontSize);
 const tinyBox = {
   ...titleLayer,

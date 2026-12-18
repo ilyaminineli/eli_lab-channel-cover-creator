@@ -174,7 +174,7 @@
     const titleLayer = getLayer("title");
     if (titleLayer) {
       const sizeByLayout = {
-        editorial: 88,
+        editorial: 80,
         specimen: 86,
         split: 72,
         signal: 100,

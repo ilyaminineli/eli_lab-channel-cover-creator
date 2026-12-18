@@ -275,7 +275,7 @@
             ? { x: 92, y: 260, width: 1096, height: 245 }
             : layout === "specimen"
               ? { x: 92, y: 260, width: 620, height: 232 }
-              : { x: 92, y: 245, width: 585, height: 230 };
+              : { x: 92, y: 245, width: 620, height: 230 };
 
     const textAlign = centered ? "center" : state.alignment || "left";
     const family = TYPEFACES[state.typeface] || TYPEFACES.serif;
@@ -323,7 +323,7 @@
                 ? 86
                 : layout === "split"
                   ? 72
-                  : 88) * (state.titleScale || 1),
+                  : 80) * (state.titleScale || 1),
         minFontSize: 32,
         fontWeight: 700,
         lineHeight: 1.12,
