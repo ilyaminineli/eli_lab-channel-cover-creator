@@ -45,6 +45,6 @@ assert.ok(css.includes('width: min(100%, 160px)'));
 assert.ok(milestones.includes("M6.1 status: implemented"));
 assert.ok(milestones.includes("M6.2 status: implemented"));
 assert.ok(milestones.includes("Size selection does not alter project state"));
-assert.ok(readme.includes("quality-adjustable JPEG export"));
-assert.ok(readme.includes("Live 320 × 180 and 160 × 90 proofs"));
+assert.ok(readme.includes("PNG and JPEG export at 3840 × 2160, 1280 × 720, 320 × 180 or 160 × 90"));
+assert.ok(readme.includes("Raw profile JSON editing, portable project bundles, explicit manifests/hashes and batch export are not part of the current product workflow."));
 console.log("M6.2 checks passed: exact proof dimensions, clean rendering conditions, selectable export sizes, format and filename wiring.");
