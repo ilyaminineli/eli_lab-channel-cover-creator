@@ -11,6 +11,10 @@ Metadata supplies editorial context. It must not silently replace the designed c
 - Credits: performers/production context.
 - Marker: date, duration, episode or sequence.
 
+## YouTube thumbnail output
+
+The composition remains 16:9. YouTube currently recommends 3840 × 2160 for standard video thumbnails, accepts JPG or PNG, recommends a 16:9 aspect ratio and sets a 640 px minimum video-thumbnail width. The desktop upload limit is 50 MB. The editor keeps a 1280 × 720 preview for responsive work and exports at 3840 × 2160 (3×). Check the file size before upload. See [YouTube Help — Add custom thumbnails](https://support.google.com/youtube/answer/72431).
+
 ## Source hierarchy
 
 1. YouTube Data API v3 with a user-provided API key.

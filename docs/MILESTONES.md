@@ -27,7 +27,7 @@ Acceptance still needed: browser-level interaction tests; preview/export pixel c
 
 ## M2 — Typography Laboratory
 
-**Status: next priority.** Role-based type system, font management, weight/width/tracking/leading controls, Japanese and mixed-script line breaking, font loading readiness, optical alignment and independent typography presets.
+**Status: next refinement.** The base editor already separates display, supporting and metadata roles, uses Japanese-capable fallback stacks, and waits for browser font readiness before export. Next: role-specific type choices, tracking/leading controls and saved typography presets.
 
 Initial direction: display alternatives include Roboto Slab and DM Serif Display; supporting text Inter or Space Grotesk; metadata IBM Plex Mono. Keep choices editable and verify actual font licences before bundling.
 
@@ -57,7 +57,7 @@ Non-destructive paper, ink, toner, photocopy, halftone, film grain, dust, scratc
 
 ## M9 — Variation Atlas & Evolution
 
-Generate 4/6/8/12 candidates; lock parameter groups; mutation strength and diversity controls; Neighbour/Explore/Remix/Wild modes; seed ancestry; candidate comparison, selection, recombination and history.
+**Status: active; deterministic candidate engine implemented.** Generate 4/6/8/12 candidates; Neighbour/Explore/Remix/Wild modes; Balanced, Composition, Colour, Texture, Typography and Image scopes; mutation strength; deterministic seeds; preview cards and one-click application. Next: parameter-group locks, candidate comparison/recombination, diversity scoring and history. Editorial copy, credits and the artwork remain fixed during visual mutation.
 
 ## M10 — Metadata & Editorial Context
 
@@ -78,10 +78,11 @@ Series from plates, batch metadata/title ingestion, per-item images and override
 ## Dependencies
 
 - M1 is the structural prerequisite for M2–M9.
+- M2 typography refinement and M9 candidate generation are the active creative priorities; M9 expands as M7/M8 parameter groups become available.
 - M2 and M3 can progress independently after the layer model stabilizes.
 - M4 informs M5, M7 and M8.
 - M6 must be hardened against the M1–M5 model.
-- M9 depends on parameter groups from M4, M7 and M8.
+- The first M9 pass uses the stable M1 layer model and existing layout/palette/type/material parameters; deeper field and material variation expands as M7/M8 mature.
 - M10 remains separate from rendering.
 - M11 consolidates persistence introduced earlier.
 - M12 is continuous and a release gate.
