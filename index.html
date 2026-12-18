@@ -21,23 +21,23 @@
       <a class="brand" href="./">eli_lab <span>/ COVER CREATOR</span></a>
       <div class="top-meta">
         <span class="live-dot"></span> LOCAL COMPOSITION ENGINE
-        <span class="version">M5.5 / PERCEPTUAL STUDIES</span>
+        <span class="version">M6.4 / QUICK GENERATOR</span>
       </div>
     </header>
     <main class="workspace">
-      <aside class="controls" aria-label="Composition controls">
-        <div class="intro">
-          <p class="kicker">PROCEDURAL IMAGE STUDIO / 01</p>
+      <aside class="controls" aria-label="Quick cover generator">
+<div class="intro">
+          <p class="kicker">PROCEDURAL IMAGE STUDIO</p>
           <h1>Make a<br /><em>cover.</em></h1>
           <p class="intro-copy">
             An adjustable visual system for video headers. Build deliberately,
             or let the system produce a variation.
           </p>
         </div>
-        <section class="control-section">
+<section class="control-section">
           <div class="section-title">
             <span>01</span>
-            <h2>Editorial</h2>
+            <h2>Cover text</h2>
           </div>
           <label
             >Cover title
@@ -70,44 +70,11 @@
 
           
         </section>
-        <section class="control-section">
-          <div class="section-title">
-            <span>02</span>
-            <h2>Video metadata</h2>
-          </div>
-          <div class="source-card">
-            <p class="source-kicker">YOUTUBE METADATA / SNAPSHOT</p>
-            <strong id="sourceTitle"
-              >さよならもなく — Without Farewell | Chis-A (知声) Original
-              Song</strong
-            >
-            <p id="sourceInfo">eli_lab · 13 November 2026 · 3:13</p>
-            <a
-              id="sourceLink"
-              href="https://youtu.be/rVqvWdMbQkU"
-              target="_blank"
-              rel="noopener"
-              >OPEN SOURCE VIDEO ↗</a
-            >
-            <details>
-              <summary>Description and tags</summary>
-              <p id="sourceDescription"></p>
-              <p id="sourceTags" class="source-tags"></p>
-            </details>
-          </div>
-          <p class="hint">
-            The full platform title and description stay separate from the
-            designed cover text.
-          </p>
-        </section>
-        <section class="control-section">
-          <div class="section-title">
-            <span>03</span>
-            <h2>Image</h2>
-          </div>
-          <label class="upload-button" for="imageInput"
+<section class="quick-image control-section">
+  <div class="section-title"><span>02</span><h2>Source image</h2></div>
+  <label class="upload-button" for="imageInput"
             >＋ Add image / fragments
-            <small>Select multiple local files; originals stay embedded in this project</small></label
+            <small>Optional · the generator works without an image too</small></label
           ><input
             id="imageInput"
             class="visually-hidden"
@@ -141,48 +108,85 @@
             >Vertical position <output id="imageYValue">50%</output
             ><input id="imageY" type="range" min="0" max="100" value="50"
           /></label>
-          <label>Image fit<select id="imageFit">
-            <option value="cover" selected>Crop to frame</option>
-            <option value="contain">Fit entire source</option>
-          </select></label>
-          <p id="imageFitHint" class="hint">Fit preserves source aspect ratio. Cropping is a reversible viewport operation.</p>
-          <div class="source-record-panel">
-            <p class="source-kicker">SOURCE INTEGRITY / ORIGINAL RETAINED</p>
-            <p id="sourceIntegrity" class="source-integrity" role="status">NO SOURCE IMAGE</p>
-            <label>Declared source kind<select id="sourceKind">
-              <option value="unclassified">Unclassified / not yet recorded</option>
-              <option value="video-frame">Video frame</option>
-              <option value="creator-artwork">Creator artwork</option>
-              <option value="photograph">Photograph</option>
-              <option value="scan">Scan</option>
-              <option value="typography-fragment">Typography fragment</option>
-              <option value="approved-fragment">Approved fragment</option>
-              <option value="installation-view">Installation view</option>
-              <option value="performance-photograph">Performance photograph</option>
-              <option value="actual-interface-capture">Actual interface capture</option>
-              <option value="location-record">Location record</option>
-              <option value="object-photograph">Object photograph</option>
-            </select></label>
-            <p id="sourceKindHint" class="hint">Source category is declared by the creator, never inferred from pixels.</p>
-            <label>Source / provenance note<textarea id="sourceNote" rows="2" maxlength="800" placeholder="Where did this image come from? What does it document?"></textarea></label>
+<input id="fragmentMaterialStrength" type="range" min="0" max="1" step="0.01" value="0.28" />
+</section>
+<section class="quick-generate control-section">
+  <div class="section-title"><span>03</span><h2>Generate</h2></div>
+  <p class="hint">Explore composition, typography and colour together. You do not need to tune settings first.</p>
+  <button id="randomise" class="button primary quick-generate-button" type="button">Generate 4 cover directions ↗</button>
+  <button id="reset" class="button secondary" type="button">Start over</button>
+</section>
+<section class="control-section">
+          <div class="section-title">
+            <span>09</span>
+            <h2>History & export</h2>
           </div>
-          <div class="fragment-panel">
-            <p class="source-kicker">FRAGMENT INSTANCE / INDEPENDENT COMPOSITION</p>
-            <p id="fragmentSelectionSummary" class="source-integrity">NO FRAGMENTS</p>
-            <label>Fragment role<select id="fragmentRole">
-              <option value="primary">Primary</option>
-              <option value="supporting">Supporting</option>
-              <option value="detail">Detail</option>
-              <option value="repeated">Repeated / motif</option>
-            </select></label>
-            <label>Fragment note<textarea id="fragmentNote" rows="2" maxlength="500" placeholder="What does this fragment contribute to the composition?"></textarea></label>
-            <label>Per-fragment material<select id="fragmentMaterial">
-              <option value="source">Source / unchanged</option>
-              <option value="photocopy">Photocopy simulation</option>
-              <option value="grain">Source-specific grain simulation</option>
-            </select></label>
-            <label>Material strength <output id="fragmentMaterialStrengthValue">0.28</output>
-              <input id="fragmentMaterialStrength" type="range" min="0" max="1" step="0.01" value="0.28" />
+          <div class="button-row">
+            <button id="undo" class="button secondary">↶ Undo</button
+            ><button id="redo" class="button secondary">↷ Redo</button>
+          </div>
+          
+          <div class="export-controls">
+            <label class="export-resolution" for="exportResolution">
+              <span>Output size</span>
+              <select id="exportResolution">
+                <option value="3840" selected>3840 × 2160 / 4K</option>
+                <option value="1280">1280 × 720 / Working</option>
+                <option value="320">320 × 180 / Medium</option>
+                <option value="160">160 × 90 / Small</option>
+              </select>
+            </label>
+            <div class="button-row">
+              <button id="exportPng" class="button export">Export PNG</button>
+              <button id="exportJpeg" class="button secondary">Export JPG</button>
+            </div>
+            <label class="export-quality" for="jpegQuality">
+              <span>JPEG quality</span>
+              <output id="jpegQualityValue" for="jpegQuality">92%</output>
+            </label>
+            <input id="jpegQuality" type="range" min="60" max="100" step="1" value="92" />
+            <p class="help-text">PNG is lossless. JPEG quality applies only to JPG exports. Output dimensions are exact.</p>
+          </div>
+        </section>
+<details class="fine-tune">
+  <summary>Fine-tune / manual controls</summary>
+  <div class="fine-tune-content">
+    <section class="control-section">
+          <div class="section-title">
+            <span>02</span>
+            <h2>Video metadata</h2>
+          </div>
+          <div class="source-card">
+            <p class="source-kicker">YOUTUBE METADATA / SNAPSHOT</p>
+            <strong id="sourceTitle"
+              >さよならもなく — Without Farewell | Chis-A (知声) Original
+              Song</strong
+            >
+            <p id="sourceInfo">eli_lab · 13 November 2026 · 3:13</p>
+            <a
+              id="sourceLink"
+              href="https://youtu.be/rVqvWdMbQkU"
+              target="_blank"
+              rel="noopener"
+              >OPEN SOURCE VIDEO ↗</a
+            >
+            <details>
+              <summary>Description and tags</summary>
+              <p id="sourceDescription"></p>
+              <p id="sourceTags" class="source-tags"></p>
+            </details>
+          </div>
+          <p class="hint">
+            The full platform title and description stay separate from the
+            designed cover text.
+          </p>
+        </section>
+    <section class="control-section">
+          <div class="section-title">
+            <span>03</span>
+            <h2>Image</h2>
+          </div>
+          
             </label>
             <p id="fragmentMaterialHint" class="hint">Per-fragment material simulations are clipped to the selected source area and remain reversible.</p>
           </div>
@@ -199,7 +203,7 @@
             <p id="relationshipDiagnostics" class="hint" role="status">Add another fragment to establish a relationship.</p>
           </div>
         </section>
-        <section class="control-section family-section" aria-labelledby="familyHeading">
+    <section class="control-section family-section" aria-labelledby="familyHeading">
           <div class="section-title">
             <span>04</span>
             <h2 id="familyHeading">Visual family</h2>
@@ -230,14 +234,9 @@
             <p id="safeAreaWarning" class="fit-warning" role="status">TEXT SAFE AREA: CLEAR</p>
             <p class="hint">Checks visible text bounds only. Image and background bleeds may be intentional. A contact warning is technical information, not an aesthetic grade or layout restriction.</p>
           </div>
-          <details class="family-profile-editor">
-            <summary>Edit active family profile / JSON</summary>
-            <p class="hint">Edits are saved in this project. They do not change the built-in profile or restyle the current composition.</p>
-            <textarea id="familyProfileJson" rows="12" spellcheck="false" aria-label="Active family profile JSON"></textarea>
-            <button id="applyFamilyProfile" class="button secondary" type="button">Apply profile edits</button>
-          </details>
+          
         </section>
-        <section class="control-section">
+    <section class="control-section">
           <div class="section-title">
             <span>05</span>
             <h2>Composition</h2>
@@ -285,7 +284,7 @@
           /></label>
           <p id="textureHint" class="hint">Global overlays are unavailable unless they can be applied to source fragments independently.</p>
         </section>
-        <section class="control-section">
+    <section class="control-section">
           <div class="section-title">
             <span>05</span>
             <h2>Appearance</h2>
@@ -313,7 +312,7 @@
           /></label>
           <p id="contrastHint" class="hint">Contrast is applied at render time.</p>
         </section>
-        <section class="control-section typography-section">
+    <section class="control-section typography-section">
           <div class="section-title"><span>06</span><h2>Typography</h2></div>
           <label>Display role<select id="titleTypeface">
             <option value="serif" selected>Serif / literary</option>
@@ -338,38 +337,7 @@
           </select></label>
           <p class="hint">Roles stay distinct. Rhythm changes proportion and spacing; the variation engine explores expressive combinations.</p>
         </section>
-        <section class="control-section variation-section">
-          <div class="section-title"><span>07</span><h2>Variation atlas</h2></div>
-          <label>Mode<select id="variationMode">
-            <option value="neighbour" selected>Neighbour / subtle refinement</option>
-            <option value="explore">Explore / balanced changes</option>
-            <option value="remix">Remix / broader recombination</option>
-            <option value="wild">Wild / radical alternatives</option>
-          </select></label>
-          <label>Scope<select id="variationScope">
-            <option value="balanced" selected>Balanced</option>
-            <option value="composition">Composition</option>
-            <option value="palette">Colour</option>
-            <option value="texture">Texture</option>
-            <option value="typography">Typography</option>
-            <option value="image">Image treatment</option>
-            <option value="relationships">Fragment relationships</option>
-          </select></label>
-          <label>Candidates<select id="variationCount">
-            <option value="4">4 candidates</option><option value="6" selected>6 candidates</option>
-            <option value="8">8 candidates</option><option value="12">12 candidates</option>
-          </select></label>
-          <label>Mutation strength <output id="variationStrengthValue">0.45</output>
-            <input id="variationStrength" type="range" min="0" max="1" step="0.05" value="0.45" />
-          </label>
-          <label>Seed <input id="seed" type="number" value="4172" step="1" /></label>
-          <div class="button-row">
-            <button id="randomise" class="button primary">Generate candidates ↗</button>
-            <button id="reset" class="button secondary">Reset</button>
-          </div>
-          <p class="hint">Create a comparison study from the current arrangement. Candidates retain the same parent, source assets and factual content; relationship studies use only the active family or hybrid intersection.</p>
-        </section>
-        <details class="advanced-editing">
+    <details class="advanced-editing">
           <summary>Advanced / manual layer controls</summary>
 <section class="control-section">
           <div class="section-title">
@@ -435,56 +403,17 @@
           </p>
         </section>
         </details>
-        <section class="control-section">
-          <div class="section-title">
-            <span>09</span>
-            <h2>Project</h2>
-          </div>
-          <div class="button-row">
-            <button id="undo" class="button secondary">↶ Undo</button
-            ><button id="redo" class="button secondary">↷ Redo</button>
-          </div>
-          <div class="button-row">
-            <button id="saveProject" class="button secondary">Save JSON</button
-            ><button id="loadProject" class="button secondary">Load JSON</button
-            ><input
-              id="projectInput"
-              class="visually-hidden"
-              type="file"
-              accept="application/json"
-            />
-          </div>
-          <div class="export-controls">
-            <label class="export-resolution" for="exportResolution">
-              <span>Output size</span>
-              <select id="exportResolution">
-                <option value="3840" selected>3840 × 2160 / 4K</option>
-                <option value="1280">1280 × 720 / Working</option>
-                <option value="320">320 × 180 / Medium</option>
-                <option value="160">160 × 90 / Small</option>
-              </select>
-            </label>
-            <div class="button-row">
-              <button id="exportPng" class="button export">Export PNG</button>
-              <button id="exportJpeg" class="button secondary">Export JPG</button>
-            </div>
-            <label class="export-quality" for="jpegQuality">
-              <span>JPEG quality</span>
-              <output id="jpegQualityValue" for="jpegQuality">92%</output>
-            </label>
-            <input id="jpegQuality" type="range" min="60" max="100" step="1" value="92" />
-            <p class="help-text">PNG is lossless. JPEG quality applies only to JPG exports. Output dimensions are exact.</p>
-          </div>
-        </section>
-        <footer class="panel-foot">
+  </div>
+</details>
+<footer class="panel-foot">
           IDENTITY IS NOT A TEMPLATE.<br />COMPOSITION IS A SET OF CHOICES.
         </footer>
-      </aside>
+</aside>
       <section class="stage" aria-label="Live cover preview">
         <div class="stage-head">
           <div>
             <p class="kicker">OUTPUT / 16:9</p>
-            <h2>Composition preview</h2>
+            <h2>Cover preview</h2>
           </div>
           <div class="stage-actions">
             <span id="status" role="status" aria-live="polite">READY</span
@@ -507,6 +436,7 @@
             ><span class="dimension">1280 × 720</span>
           </div>
         </div>
+        <details class="scale-inspector-details"><summary>Small-size inspection</summary>
         <section class="scale-inspector" aria-labelledby="scaleInspectionTitle">
           <div class="scale-inspector-head">
             <div>
@@ -528,21 +458,16 @@
             </figure>
           </div>
         </section>
-        <section
-          id="variationGallery"
-          class="variation-gallery"
-          aria-label="Generated cover candidates"
-          hidden
-        >
+        </details>
+        <section id="variationGallery" class="variation-gallery" aria-label="Generated cover directions" hidden>
           <div class="variation-gallery-head">
-            <div><p class="kicker">COMPARISON STUDY / CANDIDATES</p><span>SEED ORDER · NO AUTOMATIC WINNER</span></div>
-            <div class="study-toolbar">
-              <label>Inspect at <select id="studyPreviewScale"><option value="1280">1280 × 720</option><option value="320" selected>320 × 180</option><option value="160">160 × 90</option></select></label>
-              <button id="toggleStudyExcluded" class="button secondary small" type="button" disabled>Show excluded</button>
-              <button id="restoreStudyParent" class="button secondary small" type="button">Restore parent</button>
+            <div>
+              <p class="kicker">GENERATED DIRECTIONS</p>
+              <h3>Choose one to use</h3>
+              <p class="hint">Select a result to put it on the main canvas. Further adjustment is optional.</p>
             </div>
+            <button id="generateAgain" class="button secondary small" type="button">Generate 4 more</button>
           </div>
-          <p id="studySummary" class="study-summary" aria-live="polite"></p>
           <div id="variationResults" class="variation-results" aria-live="polite"></div>
         </section>
         <div class="principle-note">

@@ -115,9 +115,9 @@ Exit checks:
 
 **M6.3 status: implemented; browser acceptance remains pending.** Archive Plate recommends a 6% text inset, Collage 3%, and Document 5%. Hybrid projects use the larger inset so the shared safe region respects both family grammars. The project may override the recommendation from 0–20% in half-point steps. A live guide and technical contact report inspect visible text-layer bounds only. Image/background bleed is not treated as a violation, and no layout is automatically moved or scored.
 
-**Remaining M6 work:**
-- M6.4 — Portable project bundle: project JSON plus original source assets, manifest, integrity hashes and import validation.
-- M6.5 — Batch export: only after portable bundles and per-project export settings are stable.
+**M6.4 status: implemented; browser acceptance remains pending.** The default workflow is now a one-click generator: cover text plus optional image → four balanced alternatives → choose one → export. The generator fixes sensible internal defaults for count, mode, scope and strength, advances its seed on each run, and keeps family/source/material rules inside the engine. Manual family, source, composition, typography and layer controls remain available under the closed Fine-tune panel. Raw profile JSON editing and project-bundle workflows are not exposed.
+
+**Deferred / not in the current product workflow:** portable bundles, explicit manifests/hashes and batch export. Internal project/profile structures remain implementation details; the default generator does not ask the creator to manage them.
 - M6.5 — Batch export: only after portable bundles and per-project export settings are stable.
 
 M6.1 acceptance:

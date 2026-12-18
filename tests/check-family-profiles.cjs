@@ -112,11 +112,10 @@ assert.equal(migrated.profiles["archive-plate"].name, "Archive Plate");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const app = fs.readFileSync(path.join(__dirname, "..", "assets", "app.js"), "utf8");
 assert.ok(html.includes('src="assets/family-profiles.js"'));
-for (const id of ["familyPrimary", "familySecondary", "familyRationale", "familyIntent", "familyProfileJson", "applyFamilyProfile", "safeAreaInset", "resetSafeAreaInset", "safeAreaPolicySummary", "safeAreaWarning"]) {
+for (const id of ["familyPrimary", "familySecondary", "familyRationale", "familyIntent", "safeAreaInset", "resetSafeAreaInset", "safeAreaPolicySummary", "safeAreaWarning"]) {
   assert.ok(html.includes('id="' + id + '"'), "Family UI is missing " + id);
 }
 assert.ok(app.includes("CoverFamilies.normalizeProjectModel"));
-assert.ok(app.includes("CoverFamilies.replaceProfile"));
 assert.ok(app.includes("familyProfile: CoverFamilies.createProjectModel"));
 assert.ok(app.includes("CoverFamilies.getSafeAreaPolicy"));
 assert.ok(app.includes("updateSafeAreaDiagnostics"));
