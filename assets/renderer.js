@@ -643,6 +643,13 @@
         const last = graphemes(line).slice(-1)[0] || "";
         if (NO_LINE_END.test(last) || NO_LINE_START.test(first)) {
           const parts = graphemes(line);
+          if (NO_LINE_END.test(last) && parts.length === 1) {
+            const following = graphemes(token);
+            line += following.shift() || "";
+            token = following.join("");
+            line = appendLongToken(line, token);
+            continue;
+          }
           if (parts.length > 1) {
             carry = parts.pop();
             line = parts.join("");
