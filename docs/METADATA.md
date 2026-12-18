@@ -41,7 +41,7 @@ Retrieved from the user's connected YouTube source on 18 December 2026:
 
 - Cover title: **さよならもなく**
 - Supporting title: **WITHOUT FAREWELL**
-- Eyebrow: **ELI LAB / ORIGINAL MUSIC VIDEO**
+- Eyebrow: **eli_lab**
 - Credits: **知声 (Chis-A) · VoiSona / ORIGINAL SONG**
 - Marker: **omitted from the cover by design**
 

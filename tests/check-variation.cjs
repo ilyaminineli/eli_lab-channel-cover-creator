@@ -17,7 +17,7 @@ const base = {
   imageData: "fixture-image-data",
   title: "さよならもなく",
   subtitle: "WITHOUT FAREWELL",
-  eyebrow: "ELI LAB / ORIGINAL MUSIC VIDEO",
+  eyebrow: "eli_lab",
   creditLine: "知声 (Chis-A) · VoiSona / ORIGINAL SONG",
   metadata: { videoId: "rVqvWdMbQkU" },
 };

@@ -46,7 +46,7 @@
     projectVersion: 3,
     title: "さよならもなく",
     subtitle: "WITHOUT FAREWELL",
-    eyebrow: "ELI LAB / ORIGINAL MUSIC VIDEO",
+    eyebrow: "eli_lab",
     creditLine: "知声 (Chis-A) · VoiSona / ORIGINAL SONG",
     titleScale: 1,
     imageScale: 1,
