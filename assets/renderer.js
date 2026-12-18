@@ -619,7 +619,7 @@
         continue;
       }
       let line = "";
-      for (const token of paragraph.tokens) {
+      for (let token of paragraph.tokens) {
         if (/^\s+$/u.test(token)) {
           if (!line) continue;
           if (measureRun(ctx, line + token, letterSpacing) <= limit) {
