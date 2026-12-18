@@ -11,6 +11,7 @@ This roadmap preserves the original M1–M6 plan and extends it with a deeper pr
 A small, framework-free static web application with a 16:9 canvas, editable editorial fields, image upload, layout options, palette and texture settings, seeded variation, project JSON and PNG export.
 
 Deliverables:
+
 - Browser entry point and responsive editor shell.
 - Serialisable project state.
 - Shared rendering path for preview and export.
@@ -18,6 +19,7 @@ Deliverables:
 - Initial procedural layout and texture experiments.
 
 Exit gate:
+
 - App loads locally with no build tooling.
 - Preview and exported PNG render the same composition.
 - Project JSON can be saved and reopened.
@@ -28,6 +30,7 @@ Exit gate:
 **Goal:** replace rigid, hand-positioned layout fragments with a coherent composition system.
 
 Deliverables:
+
 - A normalized 1280 × 720 coordinate space with responsive preview scaling.
 - Independent objects for headline, subtitle, metadata, image, frames, rules, shapes and decorative elements.
 - Bounding boxes, anchor points, margins, safe areas and layer ordering.
@@ -37,6 +40,7 @@ Deliverables:
 - Composition families expressed as editable starting arrangements, not hard-coded canvases.
 
 Acceptance:
+
 - Changing title length does not silently clip text or collide with metadata.
 - Repositioning one object does not unexpectedly move unrelated objects.
 - Every visible object can be selected, hidden, locked and reordered.
@@ -48,6 +52,7 @@ Acceptance:
 **Goal:** turn type into a deliberate, controllable part of the visual instrument.
 
 Deliverables:
+
 - Distinct type roles: display, supporting text, metadata, annotation and micro-label.
 - Font selection, local font loading, weight, width, tracking, leading, alignment and optical-size controls where supported.
 - Font loading and measurement readiness before export.
@@ -57,12 +62,14 @@ Deliverables:
 - Typography presets that can be saved independently from composition presets.
 
 Initial type direction:
+
 - Display: Roboto Slab or DM Serif Display as alternatives to test against the supplied cover.
 - Supporting text: Inter or Space Grotesk.
 - Metadata: IBM Plex Mono.
 - The choices must remain editable. No font is mandated as the only identity.
 
 Acceptance:
+
 - No clipped or substituted display fonts in preview/export.
 - Japanese titles and metadata render without missing glyphs.
 - Optical alignment, tracking and leading remain predictable across supported browsers.
@@ -73,6 +80,7 @@ Acceptance:
 **Goal:** make the image area a flexible art-direction surface rather than a single crop slot.
 
 Deliverables:
+
 - Multiple image layers and independent transforms.
 - Crop, scale, pan, rotate, flip and focal-point controls.
 - Alpha transparency, masks, clipping shapes and image framing.
@@ -82,6 +90,7 @@ Deliverables:
 - Empty image states that remain composed and intentional.
 
 Acceptance:
+
 - Source image data is not destructively overwritten by crop or colour adjustments.
 - Image transforms are saved in project state.
 - Alpha is preserved where the source and export format support it.
@@ -92,6 +101,7 @@ Acceptance:
 **Goal:** define the reusable design language from independent visual rules.
 
 Deliverables:
+
 - A grammar of hierarchy, scale, spacing, alignment, contrast, rhythm, density and negative space.
 - Independent shape vocabularies: geometric, organic, typographic, diagrammatic and photographic.
 - Rules for balancing text, image and empty space without enforcing one fixed look.
@@ -100,6 +110,7 @@ Deliverables:
 - A visual audit mode for hierarchy, contrast, safe area and crowded regions.
 
 Acceptance:
+
 - A visual grammar can produce visibly different compositions without changing the content.
 - The grammar does not default to one palette, gender code or genre shorthand.
 - The system can explain which parameters contributed to a generated arrangement.
@@ -110,6 +121,7 @@ Acceptance:
 **Goal:** make established cover designs reusable as editable plates.
 
 Deliverables:
+
 - Save a composition as a named plate with a preview and descriptive notes.
 - Save typography, palette, spacing, frame, texture and layout parameters as separate style components.
 - Replace title, subtitle, artwork and episode metadata without reconstructing the design.
@@ -118,6 +130,7 @@ Deliverables:
 - A small initial ELI LAB plate library based on creator-approved designs.
 
 Acceptance:
+
 - A saved plate reproduces its composition from structured data.
 - Replacing a source image does not reset typography or composition.
 - A plate can be copied into another project without hidden external dependencies.
@@ -128,6 +141,7 @@ Acceptance:
 **Goal:** make the output reliable enough for actual publishing.
 
 Deliverables:
+
 - PNG export at 1280 × 720 and optional larger working resolutions.
 - Export scale, format and quality controls where relevant.
 - Preview at 100%, fit-to-stage and reduced thumbnail size.
@@ -138,6 +152,7 @@ Deliverables:
 - Optional project bundle containing JSON and referenced local assets.
 
 Acceptance:
+
 - Export matches the visible composition.
 - The output has exact requested pixel dimensions.
 - Transparent layers are handled correctly by the chosen format.
@@ -150,6 +165,7 @@ Acceptance:
 This is the major creative expansion. Procedural imagery should behave like a designed visual instrument, not a random background generator.
 
 Deliverables:
+
 - Seeded field systems: vector fields, flow lines, contour fields, cellular patterns, Voronoi partitions and layered noise.
 - Parameterized geometry: arcs, rings, grids, fractures, repetitions, lattices, ribbons, particles and irregular forms.
 - Interference systems: moiré, scanline displacement, phase offsets, registration drift and controlled distortions.
@@ -160,6 +176,7 @@ Deliverables:
 - Performance tiers: lightweight Canvas 2D by default; GPU/WebGL only where profiling demonstrates a real need.
 
 Acceptance:
+
 - A field can be generated, edited, saved and reproduced from project state.
 - Text-protection and image focal zones remain respected by procedural systems.
 - Changing one field parameter does not silently regenerate unrelated layers.
@@ -171,6 +188,7 @@ Acceptance:
 **Goal:** develop material character and analogue signal behaviour as non-destructive, composable layers.
 
 Deliverables:
+
 - Paper fibres, print grain, ink spread, toner noise, photocopy degradation and halftone screens.
 - Film grain, dust, scratches, gate weave, exposure variation and registration offsets.
 - Screen-print, risograph-inspired and offset-print layering experiments.
@@ -180,6 +198,7 @@ Deliverables:
 - Separate controls for surface texture and geometric distortion.
 
 Acceptance:
+
 - Materials can be stacked and individually adjusted.
 - Texture does not make important text unreadable.
 - Texture parameters are deterministic and survive save/load.
@@ -190,6 +209,7 @@ Acceptance:
 **Goal:** make controlled variation a first-class creative workflow.
 
 Deliverables:
+
 - Generate 4, 6, 8 or 12 candidates from a single project.
 - Variation scopes: composition, typography, image treatment, colour, material, procedural field or all.
 - Lock selected layers or parameter groups while varying the rest.
@@ -200,6 +220,7 @@ Deliverables:
 - Preserve candidate history so an interesting direction can be revisited.
 
 Acceptance:
+
 - The same parent state, seed and mutation settings reproduce the same candidate set.
 - Locked properties remain unchanged.
 - Each candidate can be opened as a fully editable project.
@@ -211,6 +232,7 @@ Acceptance:
 **Goal:** connect the artwork to the video without letting platform metadata dictate the visual composition.
 
 Deliverables:
+
 - Parse YouTube video URLs and extract video IDs.
 - Optional YouTube Data API integration for title, description, tags, duration, channel, publish date, statistics and thumbnail URL.
 - Public oEmbed fallback for basic title, author and thumbnail information when full API access is unavailable.
@@ -221,6 +243,7 @@ Deliverables:
 - API key handling that is local-only, excluded from project JSON and never sent to unrelated endpoints.
 
 Reference fixture:
+
 - Video: “さよならもなく — Without Farewell | Chis-A (知声) Original Song”
 - Video ID: rVqvWdMbQkU
 - Published: 13 November 2026
@@ -229,6 +252,7 @@ Reference fixture:
 - The long YouTube title is metadata; “さよならもなく” or “WITHOUT FAREWELL” may be the separate editorial cover title.
 
 Acceptance:
+
 - Import never replaces the current cover text without an explicit user action.
 - Missing or private metadata is reported, not fabricated.
 - API keys are not stored in project files, logs or exported images.
@@ -240,6 +264,7 @@ Acceptance:
 **Goal:** build a durable local archive of plates, source assets, projects and exported variants.
 
 Deliverables:
+
 - Local project library using IndexedDB or an equivalent browser storage layer.
 - Search, tags, collections, recent projects and favourites.
 - Asset references and integrity checks.
@@ -249,6 +274,7 @@ Deliverables:
 - Clear storage management and warnings before deleting referenced assets.
 
 Acceptance:
+
 - Projects reopen after browser restart on the same profile.
 - Missing assets are identified and can be relinked.
 - Project history can restore a previous state.
@@ -259,6 +285,7 @@ Acceptance:
 **Goal:** make the editor dependable across real content, screen sizes and browsers.
 
 Deliverables:
+
 - Unit tests for state serialization, seeded randomness, text fitting and metadata parsing.
 - Visual regression fixtures for representative compositions.
 - Browser checks for font loading, canvas export, alpha, image decoding and Unicode.
@@ -269,6 +296,7 @@ Deliverables:
 - Graceful error handling for failed image imports, invalid project files and API limits.
 
 Acceptance:
+
 - Core editor works offline after the app assets are cached or served locally.
 - No loss of project data after invalid input.
 - Keyboard users can reach all core editing and export controls.
@@ -280,6 +308,7 @@ Acceptance:
 **Goal:** extend one-off cover creation into a coherent publishing workflow.
 
 Deliverables:
+
 - Create a series from a saved plate and shared style DNA.
 - Batch input of titles, subtitles, episode numbers and video metadata.
 - Per-item image replacement and manual override.
@@ -289,6 +318,7 @@ Deliverables:
 - Per-cover exceptions remain possible and editable.
 
 Acceptance:
+
 - A series can be generated without flattening the original plate.
 - One changed global style property can be previewed across the series before applying.
 - Individual covers can diverge without corrupting the shared series definition.

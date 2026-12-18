@@ -5,6 +5,7 @@
 Video metadata gives the cover editor editorial context. It must not take over the composition or silently replace the artist's chosen cover text.
 
 The application distinguishes:
+
 - **Platform title:** the complete YouTube title.
 - **Cover title:** the designed headline, which may be shorter or use another language.
 - **Subtitle:** supporting editorial language.
@@ -65,6 +66,7 @@ The sample is a development fixture. Public counters can change and should be re
 ## Mapping example
 
 Suggested cover fields for this video:
+
 - Cover title: **さよならもなく**
 - Alternate cover title: **WITHOUT FAREWELL**
 - Eyebrow: **ELI LAB / ORIGINAL MUSIC VIDEO**
