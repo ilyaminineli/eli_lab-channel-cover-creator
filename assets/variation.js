@@ -161,16 +161,26 @@
     const reports = {};
     roles.forEach((layer) => { reports[layer.id] = CoverRenderer.measureTextLayout(ctx, layer); });
     const textOverflow = roles.filter((layer) => reports[layer.id] && reports[layer.id].overflow).map((layer) => layer.id);
-    const safeAreaContact = roles.filter((layer) =>
-      layer.x < 32 || layer.y < 32 ||
-      layer.x + layer.width > CoverRenderer.WIDTH - 32 ||
-      layer.y + layer.height > CoverRenderer.HEIGHT - 32
+    const safeAreaPolicy = CoverFamilies.getSafeAreaPolicy(
+      state.familyProfile,
+      state.safeAreaInsetPercent,
+    );
+    const marginX = CoverRenderer.WIDTH * safeAreaPolicy.insetPercent / 100;
+    const marginY = CoverRenderer.HEIGHT * safeAreaPolicy.insetPercent / 100;
+    const visibleText = layers.filter((layer) => layer.type === "text" && layer.visible !== false);
+    const safeAreaContact = visibleText.filter((layer) =>
+      layer.x < marginX || layer.y < marginY ||
+      layer.x + layer.width > CoverRenderer.WIDTH - marginX ||
+      layer.y + layer.height > CoverRenderer.HEIGHT - marginY
     ).map((layer) => layer.id);
     const notes = [];
     if (!roles.length) notes.push("No visible editorial text layers to inspect");
     if (textOverflow.length) notes.push("Text overflow: " + textOverflow.join(", "));
-    if (safeAreaContact.length) notes.push("Text touches the 32 px safe margin: " + safeAreaContact.join(", "));
+    if (safeAreaContact.length) notes.push(
+      "Text crosses the " + safeAreaPolicy.insetPercent + "% family safe inset: " + safeAreaContact.join(", ")
+    );
     return { textOverflow, safeAreaContact,
+      safeAreaInsetPercent: safeAreaPolicy.insetPercent,
       titleLines: reports.title ? reports.title.lines.length : 0,
       supportLines: reports.subtitle ? reports.subtitle.lines.length : 0, notes };
   }

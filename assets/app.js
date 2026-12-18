@@ -69,6 +69,7 @@
     supportTrackingAdjust: 0,
     metaTrackingAdjust: 0,
     contrast: 1,
+    safeAreaInsetPercent: null,
     seed: 4172,
     imageData: null,
     imageSources: {},
@@ -469,6 +470,7 @@
     updateLayerList();
     updateInspector();
     updateFitWarnings();
+    updateSafeAreaDiagnostics();
     $("status").textContent =
       `RENDERED / ${state.layers.length} OBJECTS / SEED ${state.seed}`;
   }
@@ -524,6 +526,48 @@
       layer && layer.locked ? "Unlock layer" : "Lock layer";
   }
 
+  function updateSafeAreaDiagnostics() {
+    const policy = CoverFamilies.getSafeAreaPolicy(
+      state.familyProfile,
+      state.safeAreaInsetPercent,
+    );
+    const insetPercent = policy.insetPercent;
+    const marginX = CoverRenderer.WIDTH * insetPercent / 100;
+    const marginY = CoverRenderer.HEIGHT * insetPercent / 100;
+    const visibleText = (state.layers || []).filter((layer) =>
+      layer.type === "text" && layer.visible !== false
+    );
+    const contacts = visibleText.filter((layer) =>
+      layer.x < marginX || layer.y < marginY ||
+      layer.x + layer.width > CoverRenderer.WIDTH - marginX ||
+      layer.y + layer.height > CoverRenderer.HEIGHT - marginY
+    );
+    $("safeAreaGuide").style.inset = insetPercent + "%";
+    $("safeAreaGuideLabel").textContent =
+      "SAFE AREA / " + (100 - insetPercent * 2).toFixed(1).replace(/\\.0$/, "") + "%";
+    const insetInput = $("safeAreaInset");
+    if (document.activeElement !== insetInput) insetInput.value = insetPercent;
+    $("resetSafeAreaInset").disabled = !policy.isOverride;
+    const familyLabel = policy.recommendations.map((item) =>
+      item.name + " " + item.insetPercent + "%"
+    ).join(" + ");
+    $("safeAreaPolicySummary").textContent = policy.isOverride
+      ? "PROJECT OVERRIDE / " + insetPercent + "% inset (family guidance: " + familyLabel + ")."
+      : (policy.isHybrid ? "HYBRID GUIDANCE / " : "FAMILY GUIDANCE / ") +
+        familyLabel + " → " + insetPercent + "% inset.";
+    const warning = $("safeAreaWarning");
+    if (contacts.length) {
+      warning.classList.add("has-warning");
+      warning.textContent = "TEXT SAFE-AREA CONTACT / " +
+        contacts.map((layer) => layer.name || layer.id).join(", ");
+    } else {
+      warning.classList.remove("has-warning");
+      warning.textContent = visibleText.length
+        ? "TEXT SAFE AREA: CLEAR"
+        : "NO VISIBLE TEXT LAYERS TO CHECK";
+    }
+  }
+
   function updateFitWarnings() {
     const context = preview.getContext("2d");
     const problems = CoverRenderer.getTextFitReport(context, state.layers);
@@ -558,6 +602,12 @@
       project.familyProfile,
       project.familyId || "archive-plate",
     );
+    const savedSafeAreaInset = project.safeAreaInsetPercent;
+    migrated.safeAreaInsetPercent = savedSafeAreaInset === null || savedSafeAreaInset === undefined || savedSafeAreaInset === ""
+      ? null
+      : Number.isFinite(Number(savedSafeAreaInset)) && Number(savedSafeAreaInset) >= 0 && Number(savedSafeAreaInset) <= 20
+        ? Math.round(Number(savedSafeAreaInset) * 2) / 2
+        : null;
     migrated.imageFit = project.imageFit || "cover";
     const legacyMaterialChoice = project.familyMaterialOverride === undefined && (
       (project.texture && project.texture !== "none") ||
@@ -1426,6 +1476,22 @@
     });
     $("gridToggle").addEventListener("change", (event) => {
       gridEnabled = event.target.checked;
+      render();
+    });
+    $("safeAreaInset").addEventListener("change", (event) => {
+      const value = Number(event.target.value);
+      if (!event.target.value.trim() || !Number.isFinite(value) || value < 0 || value > 20) {
+        updateSafeAreaDiagnostics();
+        return;
+      }
+      pushHistory();
+      state.safeAreaInsetPercent = Math.round(value * 2) / 2;
+      render();
+    });
+    $("resetSafeAreaInset").addEventListener("click", () => {
+      if (state.safeAreaInsetPercent === null) return;
+      pushHistory();
+      state.safeAreaInsetPercent = null;
       render();
     });
 

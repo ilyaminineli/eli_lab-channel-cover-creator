@@ -222,6 +222,14 @@
           <label class="check-label"><input id="familyMaterialOverride" type="checkbox" /> Override family source/material restrictions</label>
           <label>Override reason<textarea id="familyMaterialOverrideReason" rows="2" maxlength="500" placeholder="Required to activate an override (at least 8 characters)."></textarea></label>
           <p id="familyMaterialPolicySummary" class="hint" role="status">Active source rules are shown here.</p>
+          <div class="safe-area-policy-panel">
+            <p class="source-kicker">SAFE AREA / TECHNICAL GUIDANCE</p>
+            <label for="safeAreaInset">Text safe inset (%) <input id="safeAreaInset" type="number" min="0" max="20" step="0.5" /></label>
+            <button id="resetSafeAreaInset" class="button secondary small" type="button">Use family guidance</button>
+            <p id="safeAreaPolicySummary" class="hint" role="status"></p>
+            <p id="safeAreaWarning" class="fit-warning" role="status">TEXT SAFE AREA: CLEAR</p>
+            <p class="hint">Checks visible text bounds only. Image and background bleeds may be intentional. A contact warning is technical information, not an aesthetic grade or layout restriction.</p>
+          </div>
           <details class="family-profile-editor">
             <summary>Edit active family profile / JSON</summary>
             <p class="hint">Edits are saved in this project. They do not change the built-in profile or restyle the current composition.</p>
@@ -494,8 +502,8 @@
             aria-label="Interactive cover canvas. Select and move composition objects."
           ></canvas>
           <div class="guides" id="guides">
-            <div class="safe-area"></div>
-            <span>SAFE AREA / 90%</span
+            <div class="safe-area" id="safeAreaGuide"></div>
+            <span id="safeAreaGuideLabel">SAFE AREA / 88%</span
             ><span class="dimension">1280 × 720</span>
           </div>
         </div>
