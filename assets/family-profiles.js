@@ -83,6 +83,10 @@
         sourceMustRemainRecoverable: true,
         provenanceMustSurviveExport: true,
         factualTextMustNotBeAltered: true,
+        safeArea: {
+          insetPercent: 6,
+          rationale: "A little more room protects sparse plate annotation and preserves deliberate negative space.",
+        },
         thumbnailSizes: [320, 160],
       },
       examples: ["EXP-002 Archive Plate / さよならもなく / genuine video frame and lyric annotation"],
@@ -167,6 +171,10 @@
         sourceMustRemainRecoverable: true,
         provenanceMustSurviveExport: true,
         factualTextMustNotBeAltered: true,
+        safeArea: {
+          insetPercent: 3,
+          rationale: "A tighter inset allows purposeful edge contact and dense fragment arrangements.",
+        },
         thumbnailSizes: [320, 160],
       },
       examples: ["Film-strip juxtaposition", "Photocopy paste-up", "Sparse fragment collision"],
@@ -252,6 +260,10 @@
         provenanceMustSurviveExport: true,
         factualTextMustNotBeAltered: true,
         sourceAspectRatioLockedByDefault: true,
+        safeArea: {
+          insetPercent: 5,
+          rationale: "A moderate page margin supports captions and index-like structure while remaining adjustable.",
+        },
         thumbnailSizes: [320, 160],
       },
       examples: ["Installation view with verified caption", "Overall/detail/context page", "Documentary contact strip"],
@@ -308,6 +320,12 @@
       if (!isRecord(profile[key])) throw new Error("Profile section is missing or invalid: " + key);
     });
     if (!Array.isArray(profile.examples)) throw new Error("Profile examples must be an array.");
+    const safeArea = profile.technical.safeArea;
+    if (!isRecord(safeArea) || !Number.isFinite(Number(safeArea.insetPercent)) ||
+        Number(safeArea.insetPercent) < 0 || Number(safeArea.insetPercent) > 20 ||
+        !String(safeArea.rationale || "").trim()) {
+      throw new Error("Profile safe-area guidance must include a 0–20% inset and rationale.");
+    }
     if (!isRecord(profile.source) || typeof profile.source.preserveOriginal !== "boolean") {
       throw new Error("Profile source preservation rule is required.");
     }
@@ -450,6 +468,38 @@
     };
   }
 
+  function getSafeAreaPolicy(model, overrideInsetPercent = null) {
+    const normalized = normalizeProjectModel(model);
+    const familyIds = [normalized.primaryFamily, normalized.secondaryFamily]
+      .filter((id, index, list) => Boolean(id) && list.indexOf(id) === index);
+    const recommendations = familyIds.map((id) => {
+      const profile = normalized.profiles[id];
+      return {
+        id,
+        name: profile.name,
+        insetPercent: Number(profile.technical.safeArea.insetPercent),
+        rationale: String(profile.technical.safeArea.rationale || ""),
+      };
+    });
+    const recommendedInsetPercent = recommendations.reduce(
+      (largest, item) => Math.max(largest, item.insetPercent), 0
+    );
+    const hasOverride = overrideInsetPercent !== null &&
+      overrideInsetPercent !== undefined && overrideInsetPercent !== "";
+    const requested = hasOverride ? Number(overrideInsetPercent) : NaN;
+    const overrideActive = hasOverride && Number.isFinite(requested) &&
+      requested >= 0 && requested <= 20;
+    return {
+      families: familyIds,
+      recommendations,
+      recommendedInsetPercent,
+      insetPercent: overrideActive ? requested : recommendedInsetPercent,
+      isHybrid: familyIds.length > 1,
+      isOverride: overrideActive,
+      overrideInvalid: hasOverride && !overrideActive,
+    };
+  }
+
   function createSourceRecord(input = {}) {
     const value = isRecord(input) ? input : {};
     const fileName = value.fileName == null ? "" : String(value.fileName);
@@ -499,6 +549,7 @@
     SUPPORTED_FRAGMENT_MATERIALS: SUPPORTED_FRAGMENT_MATERIALS.slice(),
     SUPPORTED_SOURCE_KINDS: SUPPORTED_SOURCE_KINDS.slice(),
     getEffectiveMaterialPolicy,
+    getSafeAreaPolicy,
     createSourceRecord,
     validateSourceKind,
   };
