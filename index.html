@@ -3,22 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#11110f" />
+    <meta name="theme-color" content="#101116" />
     <meta
       name="description"
-      content="ELI LAB procedural channel cover composition studio."
+      content="eli_lab procedural channel cover composition studio."
     />
-    <title>ELI LAB — Channel Cover Creator</title>
+    <title>eli_lab — Channel Cover Creator</title>
     <link rel="stylesheet" href="assets/styles.css" />
     <script src="assets/renderer.js" defer></script>
     <script src="assets/app.js" defer></script>
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="./">ELI LAB <span>/ COVER CREATOR</span></a>
+      <a class="brand" href="./">eli_lab <span>/ COVER CREATOR</span></a>
       <div class="top-meta">
         <span class="live-dot"></span> LOCAL COMPOSITION ENGINE
-        <span class="version">0.1.0</span>
+        <span class="version">0.2.0 / M1</span>
       </div>
     </header>
     <main class="workspace">
@@ -37,34 +37,42 @@
             <h2>Editorial</h2>
           </div>
           <label
-            >Title
-            <input
-              id="title"
-              type="text"
-              maxlength="70"
-              value="THE SHAPE OF SOUND" /></label
-          ><label
-            >Subtitle
+            >Cover title
+            <input id="title" type="text" maxlength="70" value="さよならもなく"
+          /></label>
+          <label
+            >Supporting title
             <input
               id="subtitle"
               type="text"
               maxlength="90"
-              value="Notes on perception, texture and time" /></label
-          ><label
+              value="WITHOUT FAREWELL"
+          /></label>
+          <label
             >Eyebrow
             <input
               id="eyebrow"
               type="text"
-              maxlength="50"
-              value="ELI LAB / FIELD NOTES" /></label
-          ><label
+              maxlength="60"
+              value="eli_lab"
+          /></label>
+          <label
+            >Credits line
+            <input
+              id="creditLine"
+              type="text"
+              maxlength="100"
+              value="知声 (Chis-A) · VoiSona / ORIGINAL SONG"
+          /></label>
+          <label
             >Index / marker
             <input
               id="marker"
               type="text"
-              maxlength="18"
-              value="001 — STUDY" /></label
-          ><label
+              maxlength="40"
+              value="13 NOV 2026 / 03:13"
+          /></label>
+          <label
             >Title scale <output id="titleScaleValue">1.00×</output
             ><input
               id="titleScale"
@@ -78,6 +86,36 @@
         <section class="control-section">
           <div class="section-title">
             <span>02</span>
+            <h2>Video source</h2>
+          </div>
+          <div class="source-card">
+            <p class="source-kicker">YOUTUBE METADATA / SNAPSHOT</p>
+            <strong id="sourceTitle"
+              >さよならもなく — Without Farewell | Chis-A (知声) Original
+              Song</strong
+            >
+            <p id="sourceInfo">eli_lab · 13 November 2026 · 3:13</p>
+            <a
+              id="sourceLink"
+              href="https://youtu.be/rVqvWdMbQkU"
+              target="_blank"
+              rel="noopener"
+              >OPEN SOURCE VIDEO ↗</a
+            >
+            <details>
+              <summary>Description and tags</summary>
+              <p id="sourceDescription"></p>
+              <p id="sourceTags" class="source-tags"></p>
+            </details>
+          </div>
+          <p class="hint">
+            The full platform title and description stay separate from the
+            designed cover text.
+          </p>
+        </section>
+        <section class="control-section">
+          <div class="section-title">
+            <span>03</span>
             <h2>Image</h2>
           </div>
           <label class="upload-button" for="imageInput"
@@ -117,7 +155,7 @@
         </section>
         <section class="control-section">
           <div class="section-title">
-            <span>03</span>
+            <span>04</span>
             <h2>Composition</h2>
           </div>
           <label
@@ -128,8 +166,10 @@
               <option value="split">Split field</option>
               <option value="signal">Signal / high contrast</option>
             </select></label
+          ><button id="applyLayout" class="button secondary">
+            Apply layout to layers</button
           ><label
-            >Alignment<select id="alignment">
+            >Text alignment<select id="alignment">
               <option value="left">Left</option>
               <option value="center">Center</option>
               <option value="right">Right</option>
@@ -149,53 +189,53 @@
               <option value="none">None</option>
             </select></label
           ><label
-            >Density <output id="densityValue">0.45</output
+            >Density <output id="densityValue">0.18</output
             ><input
               id="density"
               type="range"
               min="0"
               max="1"
               step="0.01"
-              value="0.45"
+              value="0.18"
           /></label>
         </section>
         <section class="control-section">
           <div class="section-title">
-            <span>04</span>
+            <span>05</span>
             <h2>Appearance</h2>
           </div>
           <label
             >Palette<select id="palette">
-              <option value="graphite">Graphite / bone</option>
+              <option value="unfixedNight">Unfixed / night spectrum</option>
+              <option value="deepMineral">Deep mineral</option>
+              <option value="violetSulphur">Violet / sulphur</option>
               <option value="oxide">Oxide / paper</option>
-              <option value="ultramarine">Ultramarine / chalk</option>
-              <option value="moss">Moss / cream</option>
-              <option value="custom">Custom colour</option>
+              <option value="custom">Custom accent</option>
             </select></label
           ><label
             >Accent colour
-            <input id="accent" type="color" value="#c8bca8" /></label
+            <input id="accent" type="color" value="#d8d17d" /></label
           ><label
-            >Type style<select id="typeface">
+            >Display type<select id="typeface">
+              <option value="serif">Editorial serif</option>
               <option value="mono">Monospaced / technical</option>
               <option value="sans">Neutral grotesk</option>
-              <option value="serif">Editorial serif</option>
               <option value="condensed">Condensed display</option>
             </select></label
           ><label
-            >Contrast <output id="contrastValue">0.75</output
+            >Image contrast <output id="contrastValue">1.00</output
             ><input
               id="contrast"
               type="range"
               min="0.2"
               max="1"
               step="0.01"
-              value="0.75"
+              value="1"
           /></label>
         </section>
         <section class="control-section">
           <div class="section-title">
-            <span>05</span>
+            <span>06</span>
             <h2>Variation</h2>
           </div>
           <label
@@ -207,12 +247,76 @@
             ><button id="reset" class="button secondary">Reset</button>
           </div>
           <p class="hint">
-            Same seed + same settings = same procedural result.
+            Variation rebuilds a composition from the current editorial content
+            and source metadata.
           </p>
         </section>
         <section class="control-section">
           <div class="section-title">
-            <span>06</span>
+            <span>07</span>
+            <h2>Layers</h2>
+          </div>
+          <div
+            id="layerList"
+            class="layer-list"
+            aria-label="Composition layers"
+          ></div>
+          <div class="button-row">
+            <button id="layerUp" class="button secondary">↑ Forward</button
+            ><button id="layerDown" class="button secondary">↓ Backward</button>
+          </div>
+          <div class="button-row">
+            <button id="toggleLayerVisibility" class="button secondary">
+              Hide layer</button
+            ><button id="toggleLayerLock" class="button secondary">
+              Lock layer
+            </button>
+          </div>
+          <label class="check-label"
+            ><input id="snapToggle" type="checkbox" checked /> Snap to grid and
+            nearby edges</label
+          ><label class="check-label"
+            ><input id="gridToggle" type="checkbox" /> Show composition
+            grid</label
+          >
+        </section>
+        <section class="control-section">
+          <div class="section-title">
+            <span>08</span>
+            <h2>Selected object</h2>
+          </div>
+          <p id="selectedLayerName" class="selected-layer-name">
+            Select an object on the canvas.
+          </p>
+          <div class="geometry-grid">
+            <label>X <input id="layerX" type="number" step="1" /></label
+            ><label>Y <input id="layerY" type="number" step="1" /></label
+            ><label
+              >W <input id="layerW" type="number" min="1" step="1" /></label
+            ><label
+              >H <input id="layerH" type="number" min="1" step="1"
+            /></label>
+          </div>
+          <div class="align-tools">
+            <button class="button secondary" data-align="left">
+              Align left</button
+            ><button class="button secondary" data-align="centerX">
+              Centre X</button
+            ><button class="button secondary" data-align="right">
+              Align right</button
+            ><button class="button secondary" data-align="centerY">
+              Centre Y
+            </button>
+          </div>
+          <p id="fitWarning" class="fit-warning" role="status">TEXT FIT: OK</p>
+          <p class="hint">
+            Drag objects on the canvas. Arrow keys nudge 1 px; Shift + arrows
+            nudge 10 px.
+          </p>
+        </section>
+        <section class="control-section">
+          <div class="section-title">
+            <span>09</span>
             <h2>Project</h2>
           </div>
           <div class="button-row">
@@ -244,7 +348,7 @@
             <h2>Composition preview</h2>
           </div>
           <div class="stage-actions">
-            <span id="status" role="status">READY</span
+            <span id="status" role="status" aria-live="polite">READY</span
             ><button id="toggleGuides" class="button secondary small">
               Guides: on
             </button>
@@ -255,7 +359,8 @@
             id="preview"
             width="1280"
             height="720"
-            aria-label="Live 1280 by 720 cover preview"
+            tabindex="0"
+            aria-label="Interactive cover canvas. Select and move composition objects."
           ></canvas>
           <div class="guides" id="guides">
             <div class="safe-area"></div>
@@ -287,13 +392,14 @@
       </section>
     </main>
     <script>
-      document.addEventListener("dragover", (e) => {
-        if ([...e.dataTransfer.types].includes("Files")) e.preventDefault();
+      document.addEventListener("dragover", (event) => {
+        if ([...event.dataTransfer.types].includes("Files"))
+          event.preventDefault();
       });
-      document.addEventListener("drop", (e) => {
-        const file = e.dataTransfer.files?.[0];
+      document.addEventListener("drop", (event) => {
+        const file = event.dataTransfer.files?.[0];
         if (!file) return;
-        e.preventDefault();
+        event.preventDefault();
         if (!file.type.startsWith("image/")) return;
         const input = document.getElementById("imageInput"),
           transfer = new DataTransfer();

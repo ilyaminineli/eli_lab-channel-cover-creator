@@ -1,0 +1,223 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const Engine = require("../assets/renderer.js");
+
+const state = {
+  seed: 4172,
+  palette: "unfixedNight",
+  layout: "editorial",
+  imageData: null,
+  imageScale: 1,
+  imageX: 50,
+  imageY: 50,
+  imageTreatment: "photo",
+  title: "さよならもなく",
+  subtitle: "WITHOUT FAREWELL",
+  eyebrow: "eli_lab",
+  creditLine: "知声 (Chis-A) · VoiSona / ORIGINAL SONG",
+  marker: "13 NOV 2026 / 03:13",
+  titleScale: 1,
+  alignment: "left",
+  typeface: "serif",
+};
+
+const first = Engine.createDefaultLayers(state);
+const second = Engine.createDefaultLayers(state);
+assert.deepEqual(
+  first,
+  second,
+  "same seed and state must create deterministic layer geometry",
+);
+assert.ok(
+  first.length >= 12,
+  "default composition should contain independently editable objects",
+);
+assert.equal(
+  new Set(first.map((layer) => layer.id)).size,
+  first.length,
+  "layer ids must be unique",
+);
+for (const layer of first) {
+  assert.equal(typeof layer.id, "string");
+  assert.ok(Number.isFinite(layer.x) && Number.isFinite(layer.y));
+  assert.ok(Number.isFinite(layer.width) && layer.width > 0);
+  assert.ok(Number.isFinite(layer.height) && layer.height > 0);
+  assert.equal(typeof layer.visible, "boolean");
+  assert.equal(typeof layer.locked, "boolean");
+}
+assert.ok(first.some((layer) => layer.id === "title" && layer.type === "text"));
+assert.ok(
+  first.some(
+    (layer) => layer.id === "image-placeholder" && layer.type === "placeholder",
+  ),
+);
+assert.ok(
+  first.some(
+    (layer) => layer.id === "surface-texture" && layer.type === "texture",
+  ),
+);
+assert.equal(
+  Engine.PALETTES.unfixedNight.bg,
+  "#101116",
+  "default palette must start from a deep dark surface",
+);
+assert.equal(
+  Engine.PALETTES.unfixedNight.accent,
+  "#d8d17d",
+  "default palette should use the mineral yellow accent",
+);
+assert.ok(
+  Engine.PALETTES.unfixedNight.secondary.toLowerCase() !==
+    Engine.PALETTES.unfixedNight.tertiary.toLowerCase(),
+);
+
+const roundTrip = JSON.parse(JSON.stringify(first));
+assert.deepEqual(
+  Engine.normalizeLayers(roundTrip),
+  first,
+  "layer state must survive JSON serialization",
+);
+const duplicated = Engine.normalizeLayers([...first, first[0]]);
+assert.equal(
+  duplicated.length,
+  first.length,
+  "normalization must discard duplicate IDs",
+);
+
+const titleLayer = first.find((layer) => layer.id === "title");
+const fakeContext = {
+  font: "",
+  measureText(value) {
+    const match = this.font.match(/(\d+(?:\.\d+)?)px/);
+    const size = match ? Number(match[1]) : 16;
+    let width = 0;
+    for (const character of Array.from(value))
+      width += /[\u3000-\u9fff\uf900-\ufaff]/u.test(character)
+        ? size
+        : size * 0.56;
+    return { width };
+  },
+};
+const fit = Engine.measureTextLayout(fakeContext, titleLayer);
+assert.ok(fit.lines.length >= 1);
+assert.ok(fit.fontSize <= titleLayer.style.fontSize);
+const tinyBox = {
+  ...titleLayer,
+  width: 22,
+  height: 18,
+  style: { ...titleLayer.style, fontSize: 60, minFontSize: 40 },
+};
+assert.equal(
+  Engine.measureTextLayout(fakeContext, tinyBox).overflow,
+  true,
+  "text fit should report overflow when minimum size cannot fit",
+);
+
+const layerStack = [
+  Engine.makeLayer("lower", "Lower", "rect", {
+    x: 10,
+    y: 10,
+    width: 100,
+    height: 100,
+  }),
+  Engine.makeLayer("upper", "Upper", "rect", {
+    x: 30,
+    y: 30,
+    width: 100,
+    height: 100,
+  }),
+];
+assert.equal(
+  Engine.hitTest(layerStack, 40, 40).id,
+  "upper",
+  "hit-testing should select the visually topmost overlapping object",
+);
+assert.equal(Engine.hitTest(layerStack, 15, 15).id, "lower");
+assert.equal(Engine.hitTest(layerStack, 500, 500), null);
+
+const calls = [];
+const context = new Proxy(
+  {
+    measureText(value) {
+      return { width: String(value).length * 10 };
+    },
+    save() {},
+    restore() {},
+    clearRect() {},
+    scale() {},
+    beginPath() {},
+    ellipse() {},
+    fill() {},
+    stroke() {},
+    rect() {},
+    clip() {},
+    drawImage() {},
+    strokeRect() {},
+    fillText() {},
+    setLineDash() {},
+    moveTo() {},
+    lineTo() {},
+    translate() {},
+    rotate() {},
+    fillRect() {},
+  },
+  {
+    set(target, property, value) {
+      target[property] = value;
+      calls.push(property);
+      return true;
+    },
+  },
+);
+const canvas = { width: 1280, height: 720, getContext: () => context };
+const renderState = {
+  ...state,
+  colors: Engine.PALETTES.unfixedNight,
+  layers: first,
+  image: null,
+};
+Engine.render(canvas, renderState, {
+  selectedLayerId: "title",
+  showGrid: true,
+  snapGuides: { x: 640, y: 360 },
+});
+assert.ok(
+  calls.includes("fillStyle") && calls.includes("strokeStyle"),
+  "renderer should execute drawing layers and editor overlays",
+);
+
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const app = fs.readFileSync(
+  path.join(__dirname, "..", "assets", "app.js"),
+  "utf8",
+);
+for (const id of [
+  "layerList",
+  "layerX",
+  "layerY",
+  "layerW",
+  "layerH",
+  "snapToggle",
+  "gridToggle",
+  "fitWarning",
+  "creditLine",
+]) {
+  assert.ok(html.includes(`id="${id}"`), `editor is missing ${id}`);
+}
+assert.ok(
+  app.includes('videoId: "rVqvWdMbQkU"'),
+  "reference video metadata must remain the project default",
+);
+assert.ok(
+  app.includes("Without Farewell"),
+  "reference video title must be retained in metadata",
+);
+assert.ok(
+  app.includes("13 NOV 2026 / 03:13"),
+  "cover should start with real release metadata",
+);
+
+console.log(
+  `M1 checks passed: ${first.length} deterministic layers, JSON round-trip, hit-testing, CJK text fitting, overflow warning, dark Unfixed palette and real video metadata.`,
+);

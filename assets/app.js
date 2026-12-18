@@ -1,10 +1,54 @@
 (() => {
+  "use strict";
   const $ = (id) => document.getElementById(id);
-  const defaults = {
-    title: "THE SHAPE OF SOUND",
-    subtitle: "Notes on perception, texture and time",
-    eyebrow: "ELI LAB / FIELD NOTES",
-    marker: "001 — STUDY",
+  const DEFAULT_METADATA = {
+    videoId: "rVqvWdMbQkU",
+    url: "https://youtu.be/rVqvWdMbQkU",
+    title: "さよならもなく — Without Farewell | Chis-A (知声) Original Song",
+    description:
+      "「さよならもなく」— 知声 (Chis-A) をボーカルに迎えた、日本語のオリジナル曲と実験的ミュージックビデオです。\n\n最後のメッセージ、既読のまま。雨ににじむ言葉、終電の窓に残る面影、帰り道に続く沈黙。誰かがいなくなったあと、さよならさえ交わせない夜を描いています。\n\n“Without Farewell” is an original Japanese song and experimental music video featuring 知声 (Chis-A), performed using VoiSona.\n\nA final message, left on read. Words dissolve in the rain; reflections linger in the last train's windows. A song about the silence that remains when someone disappears without a proper goodbye.\n\nCredits\nMusic / MV / Visual Art: Ilya Minin (Eli) / イリヤ・ミニン\nVocal: 知声 (Chis-A) — VoiSona\nSpecial Thanks: Takismana, Dynakyris, Hermann GMDA, TB-303\n\neli_lab — 2026",
+    tags: [
+      "Chis-A",
+      "eli_lab",
+      "Eli Minin",
+      "Ilya Minin",
+      "Japanese experimental music",
+      "Japanese indie music",
+      "Japanese music video",
+      "Japanese original song",
+      "Japanese vocal synth",
+      "Sayounara mo Naku",
+      "VoiSona",
+      "VoiSona original song",
+      "Without Farewell",
+      "experimental music video",
+      "experimental pop",
+      "vocal synth",
+      "さよならもなく",
+      "さよならもなく MV",
+      "さよならもなく オリジナル曲",
+      "イリヤ・ミニン",
+      "知声",
+      "知声 オリジナル曲",
+    ],
+    channelTitle: "エリさん",
+    publishedAt: "2026-11-13T11:30:07Z",
+    duration: "3:13",
+    thumbnail: "https://i.ytimg.com/vi/rVqvWdMbQkU/default.jpg",
+    viewsAtImport: 281,
+    likesAtImport: 19,
+    commentsAtImport: 4,
+    source: "Connected YouTube metadata",
+    retrievedAt: "2026-12-18",
+  };
+
+  const DEFAULTS = {
+    projectVersion: 2,
+    title: "さよならもなく",
+    subtitle: "WITHOUT FAREWELL",
+    eyebrow: "eli_lab",
+    creditLine: "知声 (Chis-A) · VoiSona / ORIGINAL SONG",
+    marker: "13 NOV 2026 / 03:13",
     titleScale: 1,
     imageScale: 1,
     imageX: 50,
@@ -13,72 +57,37 @@
     alignment: "left",
     imageTreatment: "photo",
     texture: "grain",
-    density: 0.45,
-    palette: "graphite",
-    accent: "#c8bca8",
-    typeface: "mono",
-    contrast: 0.75,
+    density: 0.18,
+    palette: "unfixedNight",
+    accent: "#d8d17d",
+    typeface: "serif",
+    contrast: 1,
     seed: 4172,
     imageData: null,
+    metadata: DEFAULT_METADATA,
   };
-  let state = { ...defaults, image: null },
-    history = [],
-    future = [],
-    showGuides = true;
-  const preview = $("preview"),
-    small = $("smallPreview");
-  function snapshot() {
-    const { image, ...plain } = state;
-    return { ...plain };
-  }
-  function updateHistoryButtons() {
-    $("undo").disabled = !history.length;
-    $("redo").disabled = !future.length;
-  }
-  function pushHistory() {
-    history.push(snapshot());
-    if (history.length > 60) history.shift();
-    future = [];
-    updateHistoryButtons();
-  }
-  function hydrateImage(data) {
-    return new Promise((resolve, reject) => {
-      if (!data) {
-        resolve(null);
-        return;
-      }
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = reject;
-      img.src = data;
-    });
-  }
-  function syncColors() {
-    state.colors = { ...CoverRenderer.palettes[state.palette] };
-    if (state.palette === "custom") state.colors.accent = state.accent;
-  }
-  function draw() {
-    syncColors();
-    CoverRenderer.render(preview, state);
-    CoverRenderer.render(small, state);
-    $("status").textContent = "RENDERED / SEED " + state.seed;
-  }
-  function setVal(id, value) {
-    const el = $(id);
-    if (el) el.value = value;
-    const out = $(id + "Value");
-    if (out)
-      out.textContent =
-        id === "titleScale" || id === "imageScale"
-          ? Number(value).toFixed(2) + "×"
-          : id === "imageX" || id === "imageY"
-            ? value + "%"
-            : Number(value).toFixed(2);
-  }
+
+  let state = {
+    ...DEFAULTS,
+    metadata: { ...DEFAULT_METADATA },
+    image: null,
+    layers: [],
+    selectedLayerId: "title",
+  };
+  let history = [];
+  let future = [];
+  let showGuides = true;
+  let snapEnabled = true;
+  let gridEnabled = false;
+  let drag = null;
+  let snapGuides = null;
+  const preview = $("preview");
+  const smallPreview = $("smallPreview");
   const bindings = {
     title: "title",
     subtitle: "subtitle",
     eyebrow: "eyebrow",
+    creditLine: "creditLine",
     marker: "marker",
     titleScale: "titleScale",
     imageScale: "imageScale",
@@ -95,151 +104,809 @@
     contrast: "contrast",
     seed: "seed",
   };
-  Object.entries(bindings).forEach(([id, key]) =>
-    $(id).addEventListener("input", (e) => {
-      pushHistory();
-      state[key] =
-        e.target.type === "range" || e.target.type === "number"
-          ? Number(e.target.value)
-          : e.target.value;
-      draw();
-      setVal(id, state[key]);
-    }),
-  );
-  function loadState(next) {
-    state = { ...defaults, ...next, image: null };
-    if (next.imageData)
-      hydrateImage(next.imageData)
-        .then((img) => {
-          state.image = img;
-          draw();
-        })
-        .catch(() => ($("status").textContent = "IMAGE COULD NOT BE LOADED"));
-    Object.entries(bindings).forEach(([id, key]) => setVal(id, state[key]));
-    draw();
+
+  function snapshot() {
+    const { image, colors, ...serializable } = state;
+    return CoverRenderer.clone(serializable);
   }
-  $("imageInput").addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith("image/")) return;
-    pushHistory();
-    const reader = new FileReader();
-    reader.onload = async () => {
-      state.imageData = reader.result;
-      state.image = await hydrateImage(reader.result);
-      draw();
-    };
-    reader.readAsDataURL(file);
-  });
-  $("removeImage").onclick = () => {
-    if (!state.image) return;
-    pushHistory();
-    state.image = null;
-    state.imageData = null;
-    draw();
-  };
-  $("fitImage").onclick = () => {
-    pushHistory();
-    state.imageScale = 1;
-    state.imageX = 50;
-    state.imageY = 50;
-    setVal("imageScale", 1);
-    setVal("imageX", 50);
-    setVal("imageY", 50);
-    draw();
-  };
-  $("randomise").onclick = () => {
-    pushHistory();
-    let x = (Number(state.seed) || 1) >>> 0;
-    const r = () => {
-        x = (x * 1664525 + 1013904223) >>> 0;
-        return x / 4294967296;
-      },
-      pick = (a) => a[Math.floor(r() * a.length)];
-    state.seed = Math.floor(r() * 999999) + 1;
-    state.layout = pick([
-      "editorial",
-      "specimen",
-      "monument",
-      "split",
-      "signal",
-    ]);
-    state.texture = pick(["grain", "grid", "lines", "none"]);
-    state.alignment = pick(["left", "center", "right"]);
-    state.density = Number((0.2 + r() * 0.72).toFixed(2));
-    Object.entries(bindings).forEach(([id, key]) => setVal(id, state[key]));
-    draw();
-  };
-  $("reset").onclick = () => {
-    pushHistory();
-    state = { ...defaults, image: null };
-    Object.entries(bindings).forEach(([id, key]) => setVal(id, state[key]));
-    draw();
-  };
-  $("undo").onclick = () => {
-    if (!history.length) return;
-    future.push(snapshot());
-    loadState(history.pop());
-    updateHistoryButtons();
-  };
-  $("redo").onclick = () => {
-    if (!future.length) return;
+
+  function updateHistoryButtons() {
+    $("undo").disabled = history.length === 0;
+    $("redo").disabled = future.length === 0;
+  }
+
+  function pushHistory() {
     history.push(snapshot());
-    loadState(future.pop());
+    if (history.length > 80) history.shift();
+    future = [];
     updateHistoryButtons();
-  };
-  $("toggleGuides").onclick = () => {
-    showGuides = !showGuides;
-    $("guides").hidden = !showGuides;
-    $("toggleGuides").textContent = "Guides: " + (showGuides ? "on" : "off");
-  };
-  function download(blob, name) {
-    const url = URL.createObjectURL(blob),
-      a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-    a.click();
+  }
+
+  function hydrateImage(data) {
+    return new Promise((resolve, reject) => {
+      if (!data) return resolve(null);
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = data;
+    });
+  }
+
+  function currentPalette() {
+    const palette = {
+      ...(CoverRenderer.PALETTES[state.palette] ||
+        CoverRenderer.PALETTES.unfixedNight),
+    };
+    if (state.palette === "custom") palette.accent = state.accent;
+    return palette;
+  }
+
+  function getLayer(id) {
+    return state.layers.find((layer) => layer.id === id);
+  }
+
+  function getSelectedLayer() {
+    return getLayer(state.selectedLayerId);
+  }
+
+  function setControlValue(id, value) {
+    const element = $(id);
+    if (element) element.value = value;
+    const output = $(id + "Value");
+    if (output) {
+      if (id === "titleScale" || id === "imageScale")
+        output.textContent = Number(value).toFixed(2) + "×";
+      else if (id === "imageX" || id === "imageY")
+        output.textContent = value + "%";
+      else output.textContent = Number(value).toFixed(2);
+    }
+  }
+
+  function syncEditorialText() {
+    const pairs = {
+      title: "title",
+      subtitle: "subtitle",
+      eyebrow: "eyebrow",
+      creditLine: "creditLine",
+      marker: "marker",
+    };
+    Object.entries(pairs).forEach(([field, id]) => {
+      const layer = getLayer(id);
+      if (layer) layer.text = state[field];
+    });
+    const titleLayer = getLayer("title");
+    if (titleLayer) {
+      const sizeByLayout = {
+        editorial: 88,
+        specimen: 86,
+        split: 72,
+        signal: 100,
+        monument: 112,
+      };
+      titleLayer.style.fontSize =
+        (sizeByLayout[state.layout] || 88) * state.titleScale;
+    }
+    state.layers
+      .filter(
+        (layer) =>
+          layer.type === "text" &&
+          ["eyebrow", "title", "subtitle", "creditLine", "marker"].includes(
+            layer.id,
+          ),
+      )
+      .forEach((layer) => {
+        const typeface =
+          CoverRenderer.TYPEFACES[state.typeface] ||
+          CoverRenderer.TYPEFACES.serif;
+        if (layer.id === "title") layer.style.fontFamily = typeface;
+        if (layer.id === "subtitle")
+          layer.style.fontFamily = CoverRenderer.TYPEFACES.serif;
+        layer.style.align = state.alignment || "left";
+      });
+    const rule = getLayer("accent-rule");
+    const title = getLayer("title");
+    if (rule && title) {
+      rule.x =
+        state.alignment === "right"
+          ? title.x + title.width - rule.width
+          : state.alignment === "center"
+            ? title.x + (title.width - rule.width) / 2
+            : title.x;
+    }
+    const imageLayer =
+      getLayer("image-source") || getLayer("image-placeholder");
+    if (imageLayer) {
+      imageLayer.imageScale = state.imageScale;
+      imageLayer.imageX = state.imageX;
+      imageLayer.imageY = state.imageY;
+      imageLayer.imageTreatment = state.imageTreatment;
+    }
+  }
+
+  function syncThemeTokens() {
+    state.layers.forEach((layer) => {
+      const style = layer.style || {};
+      if (layer.id === "background") style.themeToken = "bg";
+      if (layer.id === "edge-frame") style.strokeToken = "secondary";
+      if (layer.id === "accent-rule") style.themeToken = "accent";
+      layer.style = style;
+    });
+  }
+
+  function render() {
+    state.colors = currentPalette();
+    state.layers = CoverRenderer.normalizeLayers(state.layers);
+    syncEditorialText();
+    syncThemeTokens();
+    CoverRenderer.render(preview, state, {
+      selectedLayerId: state.selectedLayerId,
+      showGrid: gridEnabled,
+      snapGuides,
+    });
+    CoverRenderer.render(smallPreview, state);
+    updateLayerList();
+    updateInspector();
+    updateFitWarnings();
+    $("status").textContent =
+      `RENDERED / ${state.layers.length} OBJECTS / SEED ${state.seed}`;
+  }
+
+  function updateLayerList() {
+    const container = $("layerList");
+    container.replaceChildren();
+    [...state.layers].reverse().forEach((layer) => {
+      const row = document.createElement("div");
+      row.className =
+        "layer-row" +
+        (layer.id === state.selectedLayerId ? " is-selected" : "");
+      const select = document.createElement("button");
+      select.type = "button";
+      select.className = "layer-select";
+      select.textContent = layer.name;
+      select.disabled = layer.id === "background";
+      select.addEventListener("click", () => selectLayer(layer.id));
+      const flags = document.createElement("span");
+      flags.className = "layer-flags";
+      flags.textContent =
+        `${layer.visible ? "" : "H"}${layer.locked ? "L" : ""}` || "·";
+      row.append(select, flags);
+      container.append(row);
+    });
+  }
+
+  function updateInspector() {
+    const layer = getSelectedLayer();
+    const hasSelection = Boolean(layer);
+    $("selectedLayerName").textContent = layer
+      ? `${layer.name}${layer.locked ? " / LOCKED" : ""}`
+      : "Select an object on the canvas.";
+    ["layerX", "layerY", "layerW", "layerH"].forEach((id, index) => {
+      const field = ["x", "y", "width", "height"][index];
+      const input = $(id);
+      input.disabled =
+        !hasSelection || layer.locked || layer.editable === false;
+      input.value = hasSelection ? Math.round(layer[field]) : "";
+    });
+    $("layerUp").disabled = !hasSelection || layer.locked;
+    $("layerDown").disabled = !hasSelection || layer.locked;
+    $("toggleLayerVisibility").disabled = !hasSelection;
+    $("toggleLayerLock").disabled = !hasSelection;
+    $("toggleLayerVisibility").textContent =
+      layer && layer.visible ? "Hide layer" : "Show layer";
+    $("toggleLayerLock").textContent =
+      layer && layer.locked ? "Unlock layer" : "Lock layer";
+  }
+
+  function updateFitWarnings() {
+    const context = preview.getContext("2d");
+    const problems = CoverRenderer.getTextFitReport(context, state.layers);
+    const warning = $("fitWarning");
+    if (problems.length) {
+      warning.classList.add("has-warning");
+      warning.textContent =
+        "TEXT OVERFLOW: " + problems.map((item) => item.name).join(", ");
+    } else {
+      warning.classList.remove("has-warning");
+      warning.textContent = "TEXT FIT: OK";
+    }
+  }
+
+  function selectLayer(id) {
+    state.selectedLayerId = id;
+    render();
+    preview.focus({ preventScroll: true });
+  }
+
+  function buildNewLayout() {
+    const next = CoverRenderer.createDefaultLayers(state);
+    state.layers = next;
+    state.selectedLayerId = "title";
+    render();
+  }
+
+  function migrateProject(project) {
+    const migrated = { ...DEFAULTS, ...project };
+    migrated.metadata = { ...DEFAULT_METADATA, ...(project.metadata || {}) };
+    if (!Array.isArray(migrated.layers) || !migrated.layers.length) {
+      migrated.layers = CoverRenderer.createDefaultLayers(migrated);
+    }
+    migrated.layers = CoverRenderer.normalizeLayers(migrated.layers);
+    if (!migrated.layers.some((layer) => layer.id === "title")) {
+      migrated.layers = CoverRenderer.createDefaultLayers(migrated);
+    }
+    // M1 migration preserves legacy user layouts instead of replacing them.
+    // Add missing editorial layers one by one, keeping IDs deterministic.
+    const defaults = CoverRenderer.createDefaultLayers(migrated);
+    const existing = new Set(migrated.layers.map((layer) => layer.id));
+    defaults.forEach((layer) => {
+      if (!existing.has(layer.id) && ["creditLine"].includes(layer.id))
+        migrated.layers.push(layer);
+    });
+    return migrated;
+  }
+
+  async function loadState(project) {
+    const migrated = migrateProject(project);
+    state = { ...migrated, image: null };
+    if (state.imageData) {
+      try {
+        state.image = await hydrateImage(state.imageData);
+        const placeholder = state.layers.find(
+          (layer) => layer.id === "image-placeholder",
+        );
+        const source = state.layers.find(
+          (layer) => layer.id === "image-source",
+        );
+        if (placeholder) {
+          placeholder.id = "image-source";
+          placeholder.name = "Source image";
+          placeholder.type = "image";
+        }
+        if (source) source.type = "image";
+      } catch {
+        $("status").textContent = "IMAGE COULD NOT BE LOADED — RELINK SOURCE";
+      }
+    } else {
+      state.layers.forEach((layer) => {
+        if (layer.id === "image-source") {
+          layer.id = "image-placeholder";
+          layer.name = "Image placeholder";
+          layer.type = "placeholder";
+        }
+      });
+    }
+    Object.entries(bindings).forEach(([id, key]) =>
+      setControlValue(id, state[key]),
+    );
+    renderMetadata();
+    render();
+    updateHistoryButtons();
+  }
+
+  function renderMetadata() {
+    const metadata = state.metadata || DEFAULT_METADATA;
+    $("sourceTitle").textContent = metadata.title || "Untitled source video";
+    $("sourceInfo").textContent = [
+      metadata.channelTitle,
+      metadata.publishedAt
+        ? new Date(metadata.publishedAt).toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC",
+          })
+        : null,
+      metadata.duration,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    $("sourceLink").href =
+      metadata.url ||
+      `https://www.youtube.com/watch?v=${metadata.videoId || ""}`;
+    $("sourceDescription").textContent =
+      metadata.description || "No description imported.";
+    $("sourceTags").textContent = Array.isArray(metadata.tags)
+      ? metadata.tags.join(" · ")
+      : "No tags imported.";
+  }
+
+  function clamp(value, minimum, maximum) {
+    return Math.min(maximum, Math.max(minimum, value));
+  }
+
+  function setGeometry(layer, field, value) {
+    const numeric = Number(value);
+    if (
+      !layer ||
+      layer.locked ||
+      layer.editable === false ||
+      !Number.isFinite(numeric)
+    )
+      return;
+    pushHistory();
+    if (field === "width" || field === "height")
+      layer[field] = Math.max(8, numeric);
+    else
+      layer[field] = clamp(
+        numeric,
+        field === "x" ? -layer.width + 12 : -layer.height + 12,
+        field === "x" ? CoverRenderer.WIDTH - 12 : CoverRenderer.HEIGHT - 12,
+      );
+    render();
+  }
+
+  function alignSelected(mode) {
+    const layer = getSelectedLayer();
+    if (!layer || layer.locked || layer.editable === false) return;
+    pushHistory();
+    if (mode === "left") layer.x = 32;
+    if (mode === "centerX") layer.x = (CoverRenderer.WIDTH - layer.width) / 2;
+    if (mode === "right") layer.x = CoverRenderer.WIDTH - layer.width - 32;
+    if (mode === "centerY") layer.y = (CoverRenderer.HEIGHT - layer.height) / 2;
+    layer.x = clamp(layer.x, -layer.width + 12, CoverRenderer.WIDTH - 12);
+    layer.y = clamp(layer.y, -layer.height + 12, CoverRenderer.HEIGHT - 12);
+    render();
+  }
+
+  function reorderSelected(direction) {
+    const layer = getSelectedLayer();
+    if (!layer || layer.locked) return;
+    const index = state.layers.findIndex((item) => item.id === layer.id);
+    const nextIndex = clamp(index + direction, 0, state.layers.length - 1);
+    if (index === nextIndex) return;
+    pushHistory();
+    state.layers.splice(index, 1);
+    state.layers.splice(nextIndex, 0, layer);
+    render();
+  }
+
+  function canvasPoint(event) {
+    const rect = preview.getBoundingClientRect();
+    return {
+      x: (event.clientX - rect.left) * (CoverRenderer.WIDTH / rect.width),
+      y: (event.clientY - rect.top) * (CoverRenderer.HEIGHT / rect.height),
+    };
+  }
+
+  function findSnap(layer, proposedX, proposedY) {
+    if (!snapEnabled) return { x: proposedX, y: proposedY, guides: null };
+    const threshold = 8;
+    const grid = 20;
+    const candidatesX = [
+      {
+        value: Math.round(proposedX / grid) * grid,
+        guide: Math.round(proposedX / grid) * grid,
+      },
+    ];
+    const candidatesY = [
+      {
+        value: Math.round(proposedY / grid) * grid,
+        guide: Math.round(proposedY / grid) * grid,
+      },
+    ];
+    state.layers.forEach((other) => {
+      if (
+        other.id === layer.id ||
+        !other.visible ||
+        other.editable === false ||
+        other.type === "texture"
+      )
+        return;
+      const xEdges = [
+        other.x,
+        other.x + other.width,
+        other.x + other.width / 2,
+      ];
+      const yEdges = [
+        other.y,
+        other.y + other.height,
+        other.y + other.height / 2,
+      ];
+      const ownX = [0, layer.width / 2, layer.width];
+      const ownY = [0, layer.height / 2, layer.height];
+      xEdges.forEach((edge) =>
+        ownX.forEach((offset) =>
+          candidatesX.push({ value: edge - offset, guide: edge }),
+        ),
+      );
+      yEdges.forEach((edge) =>
+        ownY.forEach((offset) =>
+          candidatesY.push({ value: edge - offset, guide: edge }),
+        ),
+      );
+    });
+    const nearest = (current, candidates) =>
+      candidates
+        .map((candidate) => ({
+          ...candidate,
+          distance: Math.abs(candidate.value - current),
+        }))
+        .filter((candidate) => candidate.distance <= threshold)
+        .sort((a, b) => a.distance - b.distance)[0];
+    const snapX = nearest(proposedX, candidatesX);
+    const snapY = nearest(proposedY, candidatesY);
+    return {
+      x: snapX ? snapX.value : proposedX,
+      y: snapY ? snapY.value : proposedY,
+      guides: {
+        ...(snapX ? { x: snapX.guide } : {}),
+        ...(snapY ? { y: snapY.guide } : {}),
+      },
+    };
+  }
+
+  function onPointerDown(event) {
+    if (event.button !== 0) return;
+    const point = canvasPoint(event);
+    const hit = CoverRenderer.hitTest(state.layers, point.x, point.y);
+    if (!hit) {
+      state.selectedLayerId = null;
+      render();
+      return;
+    }
+    state.selectedLayerId = hit.id;
+    if (!hit.locked && hit.editable !== false && hit.type !== "texture") {
+      drag = {
+        id: hit.id,
+        startX: point.x,
+        startY: point.y,
+        layerX: hit.x,
+        layerY: hit.y,
+        moved: false,
+        before: snapshot(),
+      };
+      preview.setPointerCapture(event.pointerId);
+    }
+    render();
+  }
+
+  function onPointerMove(event) {
+    if (!drag) return;
+    const layer = getLayer(drag.id);
+    if (!layer) return;
+    const point = canvasPoint(event);
+    const rawX = drag.layerX + point.x - drag.startX;
+    const rawY = drag.layerY + point.y - drag.startY;
+    const snapped = findSnap(layer, rawX, rawY);
+    layer.x = clamp(snapped.x, -layer.width + 12, CoverRenderer.WIDTH - 12);
+    layer.y = clamp(snapped.y, -layer.height + 12, CoverRenderer.HEIGHT - 12);
+    snapGuides = snapped.guides;
+    drag.moved =
+      drag.moved ||
+      Math.abs(point.x - drag.startX) + Math.abs(point.y - drag.startY) > 1;
+    render();
+  }
+
+  function onPointerUp() {
+    if (!drag) return;
+    const moved = drag.moved;
+    const before = drag.before;
+    drag = null;
+    snapGuides = null;
+    if (moved) {
+      history.push(before);
+      if (history.length > 80) history.shift();
+      future = [];
+      updateHistoryButtons();
+    }
+    render();
+  }
+
+  function nudgeSelected(dx, dy) {
+    const layer = getSelectedLayer();
+    if (!layer || layer.locked || layer.editable === false) return;
+    pushHistory();
+    layer.x = clamp(layer.x + dx, -layer.width + 12, CoverRenderer.WIDTH - 12);
+    layer.y = clamp(
+      layer.y + dy,
+      -layer.height + 12,
+      CoverRenderer.HEIGHT - 12,
+    );
+    render();
+  }
+
+  function download(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  $("saveProject").onclick = () =>
-    download(
-      new Blob([JSON.stringify(snapshot(), null, 2)], {
-        type: "application/json",
-      }),
-      "eli-lab-cover-project.json",
-    );
-  $("loadProject").onclick = () => $("projectInput").click();
-  $("projectInput").addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        pushHistory();
-        loadState(JSON.parse(reader.result));
-      } catch {
-        $("status").textContent = "INVALID PROJECT JSON";
+
+  function applyImage(dataUrl) {
+    state.imageData = dataUrl;
+    return hydrateImage(dataUrl).then((image) => {
+      state.image = image;
+      let imageLayer = getLayer("image-source");
+      const placeholder = getLayer("image-placeholder");
+      if (placeholder) {
+        placeholder.id = "image-source";
+        placeholder.name = "Source image";
+        placeholder.type = "image";
+        imageLayer = placeholder;
+      } else if (!imageLayer) {
+        imageLayer = CoverRenderer.makeLayer(
+          "image-source",
+          "Source image",
+          "image",
+          { x: 748, y: 150, width: 430, height: 430 },
+        );
+        state.layers.push(imageLayer);
       }
-    };
-    reader.readAsText(file);
-  });
-  $("export").onclick = () => {
-    const out = document.createElement("canvas");
-    out.width = 1280;
-    out.height = 720;
-    CoverRenderer.render(out, state);
-    out.toBlob((blob) => {
-      if (blob) download(blob, "eli-lab-cover.png");
-    }, "image/png");
-  };
-  window.addEventListener("keydown", (e) => {
-    const mod = /Mac|iPhone|iPad/.test(navigator.platform)
-      ? e.metaKey
-      : e.ctrlKey;
-    if (mod && e.key.toLowerCase() === "z") {
-      e.preventDefault();
-      (e.shiftKey ? $("redo") : $("undo")).click();
+      imageLayer.imageScale = state.imageScale;
+      imageLayer.imageX = state.imageX;
+      imageLayer.imageY = state.imageY;
+      imageLayer.imageTreatment = state.imageTreatment;
+      render();
+    });
+  }
+
+  function removeImage() {
+    if (!state.imageData && !state.image) return;
+    pushHistory();
+    state.imageData = null;
+    state.image = null;
+    const imageLayer = getLayer("image-source");
+    if (imageLayer) {
+      imageLayer.type = "placeholder";
+      imageLayer.id = "image-placeholder";
+      imageLayer.name = "Image placeholder";
+      imageLayer.style = {
+        ...(imageLayer.style || {}),
+        strokeToken: "accent",
+        strokeWidth: 2,
+        dash: [10, 12],
+      };
     }
-  });
-  loadState(defaults);
-  updateHistoryButtons();
+    if (state.selectedLayerId === "image-source")
+      state.selectedLayerId = "image-placeholder";
+    render();
+  }
+
+  function bindControls() {
+    Object.entries(bindings).forEach(([id, key]) => {
+      $(id).addEventListener("input", (event) => {
+        pushHistory();
+        const numeric =
+          event.target.type === "range" || event.target.type === "number";
+        state[key] = numeric ? Number(event.target.value) : event.target.value;
+        if (key === "layout") {
+          // Keep the chosen layout as an explicit action; do not silently discard edited layers.
+        }
+        render();
+        setControlValue(id, state[key]);
+      });
+    });
+
+    $("applyLayout").addEventListener("click", () => {
+      pushHistory();
+      buildNewLayout();
+    });
+    $("imageInput").addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      pushHistory();
+      const reader = new FileReader();
+      reader.onload = () =>
+        applyImage(reader.result).catch(() => {
+          $("status").textContent = "IMAGE COULD NOT BE LOADED";
+        });
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    });
+    $("removeImage").addEventListener("click", removeImage);
+    $("fitImage").addEventListener("click", () => {
+      const imageLayer =
+        getLayer("image-source") || getLayer("image-placeholder");
+      if (!imageLayer) return;
+      pushHistory();
+      state.imageScale = 1;
+      state.imageX = 50;
+      state.imageY = 50;
+      imageLayer.imageScale = 1;
+      imageLayer.imageX = 50;
+      imageLayer.imageY = 50;
+      setControlValue("imageScale", 1);
+      setControlValue("imageX", 50);
+      setControlValue("imageY", 50);
+      render();
+    });
+
+    $("randomise").addEventListener("click", () => {
+      pushHistory();
+      const random = CoverRenderer.seededRandom(state.seed + 1);
+      state.seed = Math.floor(random() * 999999) + 1;
+      state.layout = ["editorial", "specimen", "monument", "split", "signal"][
+        Math.floor(random() * 5)
+      ];
+      state.palette = ["unfixedNight", "deepMineral", "violetSulphur", "oxide"][
+        Math.floor(random() * 4)
+      ];
+      state.texture = ["grain", "grid", "lines", "none"][
+        Math.floor(random() * 4)
+      ];
+      state.density = Number((0.08 + random() * 0.35).toFixed(2));
+      Object.entries(bindings).forEach(([id, key]) =>
+        setControlValue(id, state[key]),
+      );
+      state.layers = CoverRenderer.createDefaultLayers(state);
+      if (state.imageData) applyImageLayerWithoutReadingFile();
+      state.selectedLayerId = "title";
+      render();
+    });
+
+    $("reset").addEventListener("click", () => {
+      pushHistory();
+      state = {
+        ...DEFAULTS,
+        metadata: { ...DEFAULT_METADATA },
+        image: null,
+        layers: [],
+        selectedLayerId: "title",
+      };
+      state.colors = currentPalette();
+      state.layers = CoverRenderer.createDefaultLayers(state);
+      Object.entries(bindings).forEach(([id, key]) =>
+        setControlValue(id, state[key]),
+      );
+      renderMetadata();
+      render();
+    });
+
+    $("undo").addEventListener("click", async () => {
+      if (!history.length) return;
+      future.push(snapshot());
+      await loadState(history.pop());
+    });
+    $("redo").addEventListener("click", async () => {
+      if (!future.length) return;
+      history.push(snapshot());
+      await loadState(future.pop());
+    });
+
+    $("toggleGuides").addEventListener("click", () => {
+      showGuides = !showGuides;
+      $("guides").hidden = !showGuides;
+      $("toggleGuides").textContent = "Guides: " + (showGuides ? "on" : "off");
+    });
+    $("snapToggle").addEventListener("change", (event) => {
+      snapEnabled = event.target.checked;
+    });
+    $("gridToggle").addEventListener("change", (event) => {
+      gridEnabled = event.target.checked;
+      render();
+    });
+
+    $("layerUp").addEventListener("click", () => reorderSelected(1));
+    $("layerDown").addEventListener("click", () => reorderSelected(-1));
+    $("toggleLayerVisibility").addEventListener("click", () => {
+      const layer = getSelectedLayer();
+      if (!layer) return;
+      pushHistory();
+      layer.visible = !layer.visible;
+      render();
+    });
+    $("toggleLayerLock").addEventListener("click", () => {
+      const layer = getSelectedLayer();
+      if (!layer || layer.id === "background") return;
+      pushHistory();
+      layer.locked = !layer.locked;
+      render();
+    });
+
+    ["layerX", "layerY", "layerW", "layerH"].forEach((id, index) => {
+      const field = ["x", "y", "width", "height"][index];
+      $(id).addEventListener("change", (event) => {
+        const layer = getSelectedLayer();
+        if (!layer || layer.locked) return;
+        setGeometry(layer, field, event.target.value);
+      });
+    });
+    document
+      .querySelectorAll("[data-align]")
+      .forEach((button) =>
+        button.addEventListener("click", () =>
+          alignSelected(button.dataset.align),
+        ),
+      );
+
+    preview.addEventListener("pointerdown", onPointerDown);
+    preview.addEventListener("pointermove", onPointerMove);
+    preview.addEventListener("pointerup", onPointerUp);
+    preview.addEventListener("pointercancel", onPointerUp);
+    preview.addEventListener("keydown", (event) => {
+      if (
+        !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Delete"].includes(
+          event.key,
+        )
+      )
+        return;
+      if (event.key === "Delete") return;
+      event.preventDefault();
+      const amount = event.shiftKey ? 10 : 1;
+      if (event.key === "ArrowLeft") nudgeSelected(-amount, 0);
+      if (event.key === "ArrowRight") nudgeSelected(amount, 0);
+      if (event.key === "ArrowUp") nudgeSelected(0, -amount);
+      if (event.key === "ArrowDown") nudgeSelected(0, amount);
+    });
+
+    $("saveProject").addEventListener("click", () =>
+      download(
+        new Blob([JSON.stringify(snapshot(), null, 2)], {
+          type: "application/json",
+        }),
+        "eli-lab-cover-project.json",
+      ),
+    );
+    $("loadProject").addEventListener("click", () => $("projectInput").click());
+    $("projectInput").addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          pushHistory();
+          await loadState(parsed);
+        } catch {
+          $("status").textContent = "INVALID PROJECT JSON";
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    });
+    $("export").addEventListener("click", () => {
+      const output = document.createElement("canvas");
+      output.width = CoverRenderer.WIDTH;
+      output.height = CoverRenderer.HEIGHT;
+      state.colors = currentPalette();
+      CoverRenderer.render(output, state);
+      output.toBlob((blob) => {
+        if (blob) download(blob, "eli-lab-cover.png");
+      }, "image/png");
+    });
+
+    window.addEventListener("keydown", (event) => {
+      const target = event.target;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+        return;
+      const modifier = /Mac|iPhone|iPad/.test(navigator.platform)
+        ? event.metaKey
+        : event.ctrlKey;
+      if (modifier && event.key.toLowerCase() === "z") {
+        event.preventDefault();
+        (event.shiftKey ? $("redo") : $("undo")).click();
+      }
+    });
+  }
+
+  function applyImageLayerWithoutReadingFile() {
+    const imageLayer = getLayer("image-source");
+    const placeholder = getLayer("image-placeholder");
+    if (placeholder) {
+      placeholder.id = "image-source";
+      placeholder.name = "Source image";
+      placeholder.type = "image";
+    } else if (!imageLayer && state.imageData) {
+      state.layers.push(
+        CoverRenderer.makeLayer("image-source", "Source image", "image", {
+          x: 748,
+          y: 150,
+          width: 430,
+          height: 430,
+        }),
+      );
+    }
+  }
+
+  async function init() {
+    state.layers = CoverRenderer.createDefaultLayers(state);
+    renderMetadata();
+    bindControls();
+    render();
+    updateHistoryButtons();
+  }
+
+  init();
 })();
