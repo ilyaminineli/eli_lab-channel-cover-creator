@@ -11,14 +11,15 @@
     <title>eli_lab — Channel Cover Creator</title>
     <link rel="stylesheet" href="assets/styles.css" />
     <script src="assets/renderer.js" defer></script>
+    <script src="assets/variation.js" defer></script>
     <script src="assets/app.js" defer></script>
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="./">eli_lab <span>/ COVER CREATOR</span></a>
+      <a class="brand" href="./">ELI LAB <span>/ COVER CREATOR</span></a>
       <div class="top-meta">
         <span class="live-dot"></span> LOCAL COMPOSITION ENGINE
-        <span class="version">0.2.0 / M1</span>
+        <span class="version">0.3.0 / M1 + VARIATIONS</span>
       </div>
     </header>
     <main class="workspace">
@@ -54,7 +55,7 @@
               id="eyebrow"
               type="text"
               maxlength="60"
-              value="eli_lab"
+              value="ELI LAB / ORIGINAL MUSIC VIDEO"
           /></label>
           <label
             >Credits line
@@ -64,14 +65,7 @@
               maxlength="100"
               value="知声 (Chis-A) · VoiSona / ORIGINAL SONG"
           /></label>
-          <label
-            >Index / marker
-            <input
-              id="marker"
-              type="text"
-              maxlength="40"
-              value="13 NOV 2026 / 03:13"
-          /></label>
+
           <label
             >Title scale <output id="titleScaleValue">1.00×</output
             ><input
@@ -86,7 +80,7 @@
         <section class="control-section">
           <div class="section-title">
             <span>02</span>
-            <h2>Video source</h2>
+            <h2>Video metadata</h2>
           </div>
           <div class="source-card">
             <p class="source-kicker">YOUTUBE METADATA / SNAPSHOT</p>
@@ -233,25 +227,40 @@
               value="1"
           /></label>
         </section>
-        <section class="control-section">
-          <div class="section-title">
-            <span>06</span>
-            <h2>Variation</h2>
-          </div>
-          <label
-            >Seed <input id="seed" type="number" value="4172" step="1"
-          /></label>
+        <section class="control-section variation-section">
+          <div class="section-title"><span>06</span><h2>Variation atlas</h2></div>
+          <label>Mode<select id="variationMode">
+            <option value="neighbour">Neighbour / subtle refinement</option>
+            <option value="explore" selected>Explore / balanced changes</option>
+            <option value="remix">Remix / broader recombination</option>
+            <option value="wild">Wild / radical alternatives</option>
+          </select></label>
+          <label>Scope<select id="variationScope">
+            <option value="balanced" selected>Balanced</option>
+            <option value="composition">Composition</option>
+            <option value="palette">Colour</option>
+            <option value="texture">Texture</option>
+            <option value="typography">Typography</option>
+            <option value="image">Image treatment</option>
+          </select></label>
+          <label>Candidates<select id="variationCount">
+            <option value="4">4 candidates</option><option value="6" selected>6 candidates</option>
+            <option value="8">8 candidates</option><option value="12">12 candidates</option>
+          </select></label>
+          <label>Mutation strength <output id="variationStrengthValue">0.45</output>
+            <input id="variationStrength" type="range" min="0" max="1" step="0.05" value="0.45" />
+          </label>
+          <label>Seed <input id="seed" type="number" value="4172" step="1" /></label>
           <div class="button-row">
-            <button id="randomise" class="button primary">
-              Generate variation ↗</button
-            ><button id="reset" class="button secondary">Reset</button>
+            <button id="randomise" class="button primary">Generate candidates ↗</button>
+            <button id="reset" class="button secondary">Reset</button>
           </div>
-          <p class="hint">
-            Variation rebuilds a composition from the current editorial content
-            and source metadata.
-          </p>
+          <p class="hint">Generate editable alternatives. Your title, credits and artwork stay fixed; only the selected visual scope evolves.</p>
+          <div id="variationResults" class="variation-results" aria-live="polite"></div>
         </section>
-        <section class="control-section">
+        <details class="advanced-editing">
+          <summary>Advanced / manual layer controls</summary>
+<section class="control-section">
           <div class="section-title">
             <span>07</span>
             <h2>Layers</h2>
@@ -314,6 +323,7 @@
             nudge 10 px.
           </p>
         </section>
+        </details>
         <section class="control-section">
           <div class="section-title">
             <span>09</span>
@@ -334,7 +344,7 @@
             />
           </div>
           <button id="export" class="button export">
-            Export PNG · 1280 × 720
+            Export PNG · 3840 × 2160
           </button>
         </section>
         <footer class="panel-foot">

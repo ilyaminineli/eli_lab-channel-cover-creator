@@ -43,12 +43,11 @@
   };
 
   const DEFAULTS = {
-    projectVersion: 2,
+    projectVersion: 3,
     title: "さよならもなく",
     subtitle: "WITHOUT FAREWELL",
-    eyebrow: "eli_lab",
+    eyebrow: "ELI LAB / ORIGINAL MUSIC VIDEO",
     creditLine: "知声 (Chis-A) · VoiSona / ORIGINAL SONG",
-    marker: "13 NOV 2026 / 03:13",
     titleScale: 1,
     imageScale: 1,
     imageX: 50,
@@ -88,7 +87,6 @@
     subtitle: "subtitle",
     eyebrow: "eyebrow",
     creditLine: "creditLine",
-    marker: "marker",
     titleScale: "titleScale",
     imageScale: "imageScale",
     imageX: "imageX",
@@ -168,7 +166,6 @@
       subtitle: "subtitle",
       eyebrow: "eyebrow",
       creditLine: "creditLine",
-      marker: "marker",
     };
     Object.entries(pairs).forEach(([field, id]) => {
       const layer = getLayer(id);
@@ -190,9 +187,7 @@
       .filter(
         (layer) =>
           layer.type === "text" &&
-          ["eyebrow", "title", "subtitle", "creditLine", "marker"].includes(
-            layer.id,
-          ),
+          ["eyebrow", "title", "subtitle", "creditLine"].includes(layer.id),
       )
       .forEach((layer) => {
         const typeface =
@@ -359,7 +354,7 @@
         );
         if (placeholder) {
           placeholder.id = "image-source";
-          placeholder.name = "Source image";
+          placeholder.name = "Artwork";
           placeholder.type = "image";
         }
         if (source) source.type = "image";
@@ -622,13 +617,13 @@
       const placeholder = getLayer("image-placeholder");
       if (placeholder) {
         placeholder.id = "image-source";
-        placeholder.name = "Source image";
+        placeholder.name = "Artwork";
         placeholder.type = "image";
         imageLayer = placeholder;
       } else if (!imageLayer) {
         imageLayer = CoverRenderer.makeLayer(
           "image-source",
-          "Source image",
+          "Artwork",
           "image",
           { x: 748, y: 150, width: 430, height: 430 },
         );
@@ -662,6 +657,52 @@
     if (state.selectedLayerId === "image-source")
       state.selectedLayerId = "image-placeholder";
     render();
+  }
+
+  let variationCandidates = [];
+  function generateVariationSet() {
+    variationCandidates = CoverVariation.generateCandidates(state, {
+      count: Number($("variationCount").value || 6),
+      mode: $("variationMode").value,
+      scope: $("variationScope").value,
+      strength: Number($("variationStrength").value || 0.45),
+    });
+    const container = $("variationResults");
+    container.replaceChildren();
+    variationCandidates.forEach((candidate, index) => {
+      const card = document.createElement("article");
+      card.className = "variation-card";
+      const canvas = document.createElement("canvas");
+      canvas.width = 320; canvas.height = 180;
+      canvas.setAttribute("aria-label", `Variation ${index + 1} preview`);
+      const previewState = {
+        ...candidate.state, image: state.image,
+        colors: { ...(CoverRenderer.PALETTES[candidate.state.palette] || CoverRenderer.PALETTES.unfixedNight) },
+      };
+      CoverRenderer.render(canvas, previewState);
+      const heading = document.createElement("h3");
+      heading.textContent = `${String(index + 1).padStart(2, "0")} / ${candidate.mode.toUpperCase()}`;
+      const summary = document.createElement("p");
+      summary.textContent = `${candidate.changes.join(" · ")} / SEED ${candidate.state.seed}`;
+      const apply = document.createElement("button");
+      apply.type = "button"; apply.className = "button secondary";
+      apply.textContent = "Use this variation";
+      apply.addEventListener("click", () => applyVariation(candidate));
+      card.append(canvas, heading, summary, apply);
+      container.append(card);
+    });
+    $("status").textContent = `GENERATED / ${variationCandidates.length} CANDIDATES / SEED ${state.seed}`;
+  }
+  function applyVariation(candidate) {
+    if (!candidate || !candidate.state) return;
+    pushHistory();
+    const image = state.image, imageData = state.imageData, metadata = state.metadata;
+    state = { ...candidate.state, image, imageData, metadata, selectedLayerId: "title" };
+    delete state.marker;
+    state.colors = currentPalette();
+    Object.entries(bindings).forEach(([id, key]) => setControlValue(id, state[key]));
+    render();
+    $("status").textContent = `VARIATION APPLIED / SEED ${state.seed}`;
   }
 
   function bindControls() {
@@ -713,28 +754,7 @@
       render();
     });
 
-    $("randomise").addEventListener("click", () => {
-      pushHistory();
-      const random = CoverRenderer.seededRandom(state.seed + 1);
-      state.seed = Math.floor(random() * 999999) + 1;
-      state.layout = ["editorial", "specimen", "monument", "split", "signal"][
-        Math.floor(random() * 5)
-      ];
-      state.palette = ["unfixedNight", "deepMineral", "violetSulphur", "oxide"][
-        Math.floor(random() * 4)
-      ];
-      state.texture = ["grain", "grid", "lines", "none"][
-        Math.floor(random() * 4)
-      ];
-      state.density = Number((0.08 + random() * 0.35).toFixed(2));
-      Object.entries(bindings).forEach(([id, key]) =>
-        setControlValue(id, state[key]),
-      );
-      state.layers = CoverRenderer.createDefaultLayers(state);
-      if (state.imageData) applyImageLayerWithoutReadingFile();
-      state.selectedLayerId = "title";
-      render();
-    });
+    $("randomise").addEventListener("click", generateVariationSet);
 
     $("reset").addEventListener("click", () => {
       pushHistory();
@@ -856,14 +876,15 @@
       reader.readAsText(file);
       event.target.value = "";
     });
-    $("export").addEventListener("click", () => {
+    $("export").addEventListener("click", async () => {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const output = document.createElement("canvas");
-      output.width = CoverRenderer.WIDTH;
-      output.height = CoverRenderer.HEIGHT;
+      output.width = CoverRenderer.WIDTH * 3;
+      output.height = CoverRenderer.HEIGHT * 3;
       state.colors = currentPalette();
       CoverRenderer.render(output, state);
       output.toBlob((blob) => {
-        if (blob) download(blob, "eli-lab-cover.png");
+        if (blob) download(blob, "eli-lab-cover-3840x2160.png");
       }, "image/png");
     });
 
@@ -886,11 +907,11 @@
     const placeholder = getLayer("image-placeholder");
     if (placeholder) {
       placeholder.id = "image-source";
-      placeholder.name = "Source image";
+      placeholder.name = "Artwork";
       placeholder.type = "image";
     } else if (!imageLayer && state.imageData) {
       state.layers.push(
-        CoverRenderer.makeLayer("image-source", "Source image", "image", {
+        CoverRenderer.makeLayer("image-source", "Artwork", "image", {
           x: 748,
           y: 150,
           width: 430,

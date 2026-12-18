@@ -219,7 +219,7 @@
       style: { strokeToken: "accent", strokeWidth: 2, dash: [10, 12] },
     };
     if (state.imageData) {
-      add("image-source", "Source image", "image", imageLayerProperties);
+      add("image-source", "Artwork", "image", imageLayerProperties);
     } else {
       add(
         "image-placeholder",
@@ -230,24 +230,6 @@
     }
 
     if (layout === "specimen") {
-      add("specimen-label", "Image annotation", "text", {
-        x: imageBox.x,
-        y: 82,
-        width: imageBox.width,
-        height: 26,
-        role: "annotation",
-        text: "FIG. 01 / SOURCE IMAGE",
-        style: {
-          fontFamily: TYPEFACES.mono,
-          fontSize: 14,
-          minFontSize: 11,
-          fontWeight: 400,
-          colorToken: "muted",
-          align: "left",
-          lineHeight: 1.25,
-          letterSpacing: 1.5,
-        },
-      });
       add("specimen-top-rule", "Upper rule", "rect", {
         x: 92,
         y: 190,
@@ -407,24 +389,6 @@
         colorToken: "muted",
         lineHeight: 1.2,
         letterSpacing: 0.35,
-      },
-    });
-    add("marker", "Release marker", "text", {
-      x: titleBox.x,
-      y: 642,
-      width: titleBox.width,
-      height: 24,
-      role: "marker",
-      text: state.marker || "13 NOV 2026 / 03:13",
-      style: {
-        ...defaultTextStyle,
-        fontFamily: TYPEFACES.mono,
-        fontSize: 12,
-        minFontSize: 9,
-        fontWeight: 400,
-        colorToken: "muted",
-        lineHeight: 1.2,
-        letterSpacing: 1.8,
       },
     });
     add("edge-frame", "Outer frame", "rect", {
@@ -686,13 +650,13 @@
       ctx.textAlign = "center";
       ctx.font = `500 16px ${TYPEFACES.mono}`;
       ctx.fillText(
-        "IMAGE / SOURCE FIELD",
+        "ADD ARTWORK",
         layer.x + layer.width / 2,
         layer.y + layer.height / 2 - 6,
       );
       ctx.font = `400 11px ${TYPEFACES.mono}`;
       ctx.fillText(
-        "ADD IMAGE TO POPULATE",
+        "DROP IMAGE HERE",
         layer.x + layer.width / 2,
         layer.y + layer.height / 2 + 19,
       );
