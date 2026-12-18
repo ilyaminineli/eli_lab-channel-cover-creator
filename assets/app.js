@@ -1504,25 +1504,56 @@
       reader.readAsText(file);
       event.target.value = "";
     });
-    $("export").addEventListener("click", async () => {
+    const exportStatus = (blob, format) => {
+      const sizeMb = blob.size / (1024 * 1024);
+      const overLimit = sizeMb > 50;
+      const formatName = format.toUpperCase();
+      const quality = format === "jpeg" ? ` / QUALITY ${$("jpegQuality").value}%` : "";
+      $("status").textContent = overLimit
+        ? `EXPORTED ${formatName} / 3840 × 2160${quality} / ${sizeMb.toFixed(1)} MB — OVER YOUTUBE'S 50 MB LIMIT`
+        : `EXPORTED ${formatName} / 3840 × 2160${quality} / ${sizeMb.toFixed(1)} MB`;
+    };
+
+    function renderExportBlob(format, quality) {
+      return new Promise((resolve, reject) => {
+        const output = document.createElement("canvas");
+        output.width = CoverRenderer.WIDTH * 3;
+        output.height = CoverRenderer.HEIGHT * 3;
+        state.colors = currentPalette();
+        CoverRenderer.render(output, state);
+        const mime = format === "jpeg" ? "image/jpeg" : "image/png";
+        output.toBlob((blob) => {
+          if (!blob) {
+            reject(new Error("The browser could not encode this export."));
+            return;
+          }
+          if (blob.type !== mime) {
+            reject(new Error(`${format.toUpperCase()} export is not supported by this browser.`));
+            return;
+          }
+          resolve(blob);
+        }, mime, format === "jpeg" ? quality : undefined);
+      });
+    }
+
+    async function exportCover(format) {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      const output = document.createElement("canvas");
-      output.width = CoverRenderer.WIDTH * 3;
-      output.height = CoverRenderer.HEIGHT * 3;
-      state.colors = currentPalette();
-      CoverRenderer.render(output, state);
-      output.toBlob((blob) => {
-        if (!blob) {
-          $("status").textContent = "EXPORT FAILED — TRY AGAIN";
-          return;
-        }
-        download(blob, "eli-lab-cover-3840x2160.png");
-        const sizeMb = blob.size / (1024 * 1024);
-        $("status").textContent =
-          sizeMb > 50
-            ? `EXPORTED / ${sizeMb.toFixed(1)} MB — OVER YOUTUBE'S 50 MB LIMIT`
-            : `EXPORTED / 3840 × 2160 / ${sizeMb.toFixed(1)} MB`;
-      }, "image/png");
+      const quality = Math.max(0.1, Math.min(1, Number($("jpegQuality").value) / 100));
+      $("status").textContent = `EXPORTING ${format.toUpperCase()} / 3840 × 2160`;
+      try {
+        const blob = await renderExportBlob(format, quality);
+        const extension = format === "jpeg" ? "jpg" : "png";
+        download(blob, `eli-lab-cover-3840x2160.${extension}`);
+        exportStatus(blob, format);
+      } catch (error) {
+        $("status").textContent = "EXPORT FAILED — " + (error && error.message ? error.message : "TRY AGAIN");
+      }
+    }
+
+    $("exportPng").addEventListener("click", () => exportCover("png"));
+    $("exportJpeg").addEventListener("click", () => exportCover("jpeg"));
+    $("jpegQuality").addEventListener("input", (event) => {
+      $("jpegQualityValue").textContent = event.target.value + "%";
     });
 
     window.addEventListener("keydown", (event) => {

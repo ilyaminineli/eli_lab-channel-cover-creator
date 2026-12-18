@@ -16,7 +16,7 @@ M5.1 stores editable, versioned family profile snapshots in each project. M5.2 e
 
 ## Current implementation
 
-- Browser-based 16:9 composition editor, 1280 × 720 preview and 3840 × 2160 PNG export for YouTube.
+- Browser-based 16:9 composition editor, 1280 × 720 preview and 3840 × 2160 PNG (lossless) and quality-adjustable JPEG export for YouTube.
 - Independently editable composition layers with stable IDs, ordering, visibility and locks.
 - Canvas selection, drag positioning, keyboard nudging, numeric geometry and alignment actions.
 - Grid and edge snapping, selected-object guides and text-fit/overflow warnings.
@@ -27,7 +27,7 @@ M5.1 stores editable, versioned family profile snapshots in each project. M5.2 e
 - **M5.1:** Archive Plate, Collage and Document have editable, serialisable profiles; project JSON stores snapshots, primary/secondary family selection, rationale overrides and hybrid notes.
 - Brand spelling is preserved exactly as \`eli_lab\`.
 - Minimal baseline rendering: flat colour fields and no default gradient/glow system.
-- 4K export reports file size and warns if a PNG exceeds YouTube's desktop upload limit.
+- 4K PNG/JPEG export reports actual file size and warns if either format exceeds YouTube's desktop upload limit; JPEG quality is adjustable (60–100%, default 92%).
 - Reference project defaults from \`さよならもなく — Without Farewell | Chis-A (知声) Original Song\`.
 - Editable cover text remains separate from full platform metadata.
 - Project JSON save/load and undo/redo.
@@ -89,6 +89,11 @@ The relationship inspector exposes only the actions shared by the active family/
 Arrangements operate on editable fragment frames and z-order. They store target/group/order metadata, preserve original source references and remain adjustable. Repetition requires shared source identity. Contact strips arrange all fragments into a grouped, ordered sequence. Structural diagnostics report relationship inconsistencies without ranking aesthetic quality.
 
 See [docs/FAMILY-PROFILES.md](docs/FAMILY-PROFILES.md) and [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md). M5.5 moves toward relationship-aware comparison, not fixed templates.
+
+
+## M6.1 — PNG and JPEG export
+
+The export panel offers lossless PNG and quality-adjustable JPEG at 3840 × 2160. JPEG quality is adjustable from 60–100% (default 92%) and is an export setting, not a composition mutation. The encoder MIME type is checked before download and the filename matches the actual format. Browser-level encoder acceptance remains pending.
 
 
 ## M5.5 — Perceptual comparison studies

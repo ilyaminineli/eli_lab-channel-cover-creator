@@ -446,9 +446,18 @@
               accept="application/json"
             />
           </div>
-          <button id="export" class="button export">
-            Export PNG · 3840 × 2160
-          </button>
+          <div class="export-controls">
+            <div class="button-row">
+              <button id="exportPng" class="button export">Export PNG · 3840 × 2160</button>
+              <button id="exportJpeg" class="button secondary">Export JPG · 3840 × 2160</button>
+            </div>
+            <label class="export-quality" for="jpegQuality">
+              <span>JPEG quality</span>
+              <output id="jpegQualityValue" for="jpegQuality">92%</output>
+            </label>
+            <input id="jpegQuality" type="range" min="60" max="100" step="1" value="92" />
+            <p class="help-text">JPEG is lossy; PNG remains the default lossless export.</p>
+          </div>
         </section>
         <footer class="panel-foot">
           IDENTITY IS NOT A TEMPLATE.<br />COMPOSITION IS A SET OF CHOICES.
