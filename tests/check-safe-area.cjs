@@ -59,7 +59,7 @@ assert.ok(!Variation.evaluateCandidate(hidden, fontContext).safeAreaContact.incl
 const app = fs.readFileSync(path.join(__dirname, "..", "assets", "app.js"), "utf8");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const styles = fs.readFileSync(path.join(__dirname, "..", "assets", "styles.css"), "utf8");
-assert.ok(app.includes('guide.style.inset = insetPercent + "%"'));
+assert.ok(app.includes('$("safeAreaGuide").style.inset = insetPercent + "%"'));
 assert.ok(app.includes('state.safeAreaInsetPercent = Math.round(value * 2) / 2'));
 assert.ok(html.includes('id="safeAreaGuide"'));
 assert.ok(html.includes('id="safeAreaGuideLabel"'));
