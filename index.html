@@ -55,7 +55,7 @@
               id="eyebrow"
               type="text"
               maxlength="60"
-              value="eli_lab"
+              value="ELI LAB / ORIGINAL MUSIC VIDEO"
           /></label>
           <label
             >Credits line
@@ -66,16 +66,7 @@
               value="知声 (Chis-A) · VoiSona / ORIGINAL SONG"
           /></label>
 
-          <label
-            >Title scale <output id="titleScaleValue">1.00×</output
-            ><input
-              id="titleScale"
-              type="range"
-              min="0.55"
-              max="1.55"
-              value="1"
-              step="0.01"
-          /></label>
+          
         </section>
         <section class="control-section">
           <div class="section-title">
@@ -210,13 +201,6 @@
             >Accent colour
             <input id="accent" type="color" value="#d8d17d" /></label
           ><label
-            >Display type<select id="typeface">
-              <option value="serif">Editorial serif</option>
-              <option value="mono">Monospaced / technical</option>
-              <option value="sans">Neutral grotesk</option>
-              <option value="condensed">Condensed display</option>
-            </select></label
-          ><label
             >Image contrast <output id="contrastValue">1.00</output
             ><input
               id="contrast"
@@ -227,8 +211,33 @@
               value="1"
           /></label>
         </section>
+        <section class="control-section typography-section">
+          <div class="section-title"><span>06</span><h2>Typography</h2></div>
+          <label>Display role<select id="titleTypeface">
+            <option value="serif" selected>Serif / literary</option>
+            <option value="sans">Sans / direct</option>
+            <option value="condensed">Condensed / loud</option>
+            <option value="mono">Mono / technical</option>
+          </select></label>
+          <label>Supporting role<select id="supportTypeface">
+            <option value="serif" selected>Serif</option>
+            <option value="sans">Sans</option>
+            <option value="mono">Mono</option>
+          </select></label>
+          <label>Details role<select id="metaTypeface">
+            <option value="mono" selected>Mono</option>
+            <option value="sans">Sans</option>
+          </select></label>
+          <label>Typographic rhythm<select id="typeRhythm">
+            <option value="balanced" selected>Balanced</option>
+            <option value="open">Open / spacious</option>
+            <option value="compressed">Compressed / dense</option>
+            <option value="offbeat">Offbeat / uneven</option>
+          </select></label>
+          <p class="hint">Roles stay distinct. Rhythm changes proportion and spacing; the variation engine explores expressive combinations.</p>
+        </section>
         <section class="control-section variation-section">
-          <div class="section-title"><span>06</span><h2>Variation atlas</h2></div>
+          <div class="section-title"><span>07</span><h2>Variation atlas</h2></div>
           <label>Mode<select id="variationMode">
             <option value="neighbour" selected>Neighbour / subtle refinement</option>
             <option value="explore">Explore / balanced changes</option>

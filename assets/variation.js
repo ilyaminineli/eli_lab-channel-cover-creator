@@ -85,22 +85,54 @@
       }
     } else if (group === "typography") {
       if (mode === "neighbour") {
-        candidate.typeface = source.typeface;
+        candidate.titleTypeface = source.titleTypeface || "serif";
+        candidate.supportTypeface = source.supportTypeface || "serif";
+        candidate.metaTypeface = source.metaTypeface || "mono";
+        candidate.typeRhythm = source.typeRhythm || "balanced";
         candidate.titleScale = clamp(
-          Number(source.titleScale || 1) + direction * (0.012 + strength * 0.035),
+          Number(source.titleScale || 1) + direction * (0.008 + strength * 0.025),
+          0.96,
+          1.04,
+        );
+        candidate.titleTrackingAdjust = clamp(
+          Number(source.titleTrackingAdjust || 0) + direction * (0.04 + strength * 0.1),
+          -0.25,
+          0.25,
+        );
+        candidate.supportTrackingAdjust = clamp(
+          Number(source.supportTrackingAdjust || 0) + (random() * 2 - 1) * (0.04 + strength * 0.12),
+          -0.3,
+          0.3,
+        );
+      } else {
+        candidate.titleTypeface = choose(
+          ["serif", "sans", "condensed", "mono"],
+          source.titleTypeface || "serif",
+        );
+        candidate.supportTypeface = choose(
+          ["serif", "sans", "mono"],
+          source.supportTypeface || "serif",
+        );
+        candidate.metaTypeface = choose(
+          ["mono", "sans"],
+          source.metaTypeface || "mono",
+        );
+        candidate.typeRhythm = choose(
+          ["balanced", "open", "compressed", "offbeat"],
+          source.typeRhythm || "balanced",
+        );
+        candidate.titleScale = clamp(
+          Number(source.titleScale || 1) + direction * (0.06 + 0.18 * strength),
+          0.82,
+          1.22,
+        );
+        candidate.supportScale = clamp(
+          Number(source.supportScale || 1) + (random() * 2 - 1) * 0.08 * strength,
           0.88,
           1.12,
         );
-      } else {
-        candidate.typeface = choose(
-          ["serif", "mono", "sans", "condensed"],
-          source.typeface,
-        );
-        candidate.titleScale = clamp(
-          Number(source.titleScale || 1) + direction * (0.08 + 0.26 * strength),
-          0.72,
-          1.32,
-        );
+        candidate.titleTrackingAdjust = 0;
+        candidate.supportTrackingAdjust = 0;
       }
     } else if (group === "image" && source.imageData) {
       if (mode === "neighbour") {
@@ -210,6 +242,12 @@
       candidate.selectedLayerId = "title";
       delete candidate.marker;
 
+      candidate.typographicSignature = [
+        candidate.titleTypeface || "serif",
+        candidate.supportTypeface || "serif",
+        candidate.metaTypeface || "mono",
+        candidate.typeRhythm || "balanced",
+      ].join(":");
       return {
         id: `candidate-${index + 1}`,
         mode: MODES[mode].label,

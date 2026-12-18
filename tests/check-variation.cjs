@@ -8,7 +8,10 @@ const base = {
   layout: "editorial",
   texture: "grain",
   density: 0.18,
-  typeface: "serif",
+  titleTypeface: "serif",
+  supportTypeface: "serif",
+  metaTypeface: "mono",
+  typeRhythm: "balanced",
   titleScale: 1,
   imageTreatment: "photo",
   imageScale: 1,
@@ -59,6 +62,16 @@ assert.ok(neighbours.every((item) => item.state.typeface === base.typeface));
 assert.ok(neighbours.every((item) => item.state.imageTreatment === base.imageTreatment));
 assert.ok(neighbours.every((item) => item.state.title === base.title));
 assert.ok(neighbours.every((item) => item.state.imageData === base.imageData));
+assert.ok(neighbours.every((item) => item.state.titleTypeface === (base.titleTypeface || "serif")));
+assert.ok(neighbours.every((item) => item.state.typeRhythm === (base.typeRhythm || "balanced")));
+const typographic = Variation.generateCandidates(base, {
+  ...options, count: 8, scope: "typography", mode: "remix",
+});
+assert.ok(typographic.every((item) => ["serif", "sans", "condensed", "mono"].includes(item.state.titleTypeface)));
+assert.ok(typographic.every((item) => ["serif", "sans", "mono"].includes(item.state.supportTypeface)));
+assert.ok(typographic.every((item) => ["mono", "sans"].includes(item.state.metaTypeface)));
+assert.ok(typographic.every((item) => ["balanced", "open", "compressed", "offbeat"].includes(item.state.typeRhythm)));
+assert.ok(new Set(typographic.map((item) => item.state.typographicSignature)).size > 1);
 
 const noImage = { ...base, imageData: null };
 assert.ok(

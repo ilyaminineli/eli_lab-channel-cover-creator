@@ -46,7 +46,7 @@
     projectVersion: 3,
     title: "さよならもなく",
     subtitle: "WITHOUT FAREWELL",
-    eyebrow: "eli_lab",
+    eyebrow: "ELI LAB / ORIGINAL MUSIC VIDEO",
     creditLine: "知声 (Chis-A) · VoiSona / ORIGINAL SONG",
     titleScale: 1,
     imageScale: 1,
@@ -59,7 +59,14 @@
     density: 0.18,
     palette: "unfixedNight",
     accent: "#d8d17d",
-    typeface: "serif",
+    titleTypeface: "serif",
+    supportTypeface: "serif",
+    metaTypeface: "mono",
+    typeRhythm: "balanced",
+    supportScale: 1,
+    titleTrackingAdjust: 0,
+    supportTrackingAdjust: 0,
+    metaTrackingAdjust: 0,
     contrast: 1,
     seed: 4172,
     imageData: null,
@@ -87,7 +94,6 @@
     subtitle: "subtitle",
     eyebrow: "eyebrow",
     creditLine: "creditLine",
-    titleScale: "titleScale",
     imageScale: "imageScale",
     imageX: "imageX",
     imageY: "imageY",
@@ -98,7 +104,10 @@
     density: "density",
     palette: "palette",
     accent: "accent",
-    typeface: "typeface",
+    titleTypeface: "titleTypeface",
+    supportTypeface: "supportTypeface",
+    metaTypeface: "metaTypeface",
+    typeRhythm: "typeRhythm",
     contrast: "contrast",
     seed: "seed",
   };
@@ -171,43 +180,7 @@
       const layer = getLayer(id);
       if (layer) layer.text = state[field];
     });
-    const titleLayer = getLayer("title");
-    if (titleLayer) {
-      const sizeByLayout = {
-        editorial: 80,
-        specimen: 86,
-        split: 72,
-        signal: 100,
-        monument: 112,
-      };
-      titleLayer.style.fontSize =
-        (sizeByLayout[state.layout] || 88) * state.titleScale;
-    }
-    state.layers
-      .filter(
-        (layer) =>
-          layer.type === "text" &&
-          ["eyebrow", "title", "subtitle", "creditLine"].includes(layer.id),
-      )
-      .forEach((layer) => {
-        const typeface =
-          CoverRenderer.TYPEFACES[state.typeface] ||
-          CoverRenderer.TYPEFACES.serif;
-        if (layer.id === "title") layer.style.fontFamily = typeface;
-        if (layer.id === "subtitle")
-          layer.style.fontFamily = CoverRenderer.TYPEFACES.serif;
-        layer.style.align = state.alignment || "left";
-      });
-    const rule = getLayer("accent-rule");
-    const title = getLayer("title");
-    if (rule && title) {
-      rule.x =
-        state.alignment === "right"
-          ? title.x + title.width - rule.width
-          : state.alignment === "center"
-            ? title.x + (title.width - rule.width) / 2
-            : title.x;
-    }
+    CoverRenderer.applyTypographySystem(state, state.layers);
     const imageLayer =
       getLayer("image-source") || getLayer("image-placeholder");
     if (imageLayer) {
@@ -322,6 +295,17 @@
   function migrateProject(project) {
     const migrated = { ...DEFAULTS, ...project };
     migrated.metadata = { ...DEFAULT_METADATA, ...(project.metadata || {}) };
+    migrated.titleTypeface =
+      project.titleTypeface || project.typeface || DEFAULTS.titleTypeface;
+    migrated.supportTypeface =
+      project.supportTypeface || DEFAULTS.supportTypeface;
+    migrated.metaTypeface = project.metaTypeface || DEFAULTS.metaTypeface;
+    migrated.typeRhythm = project.typeRhythm || DEFAULTS.typeRhythm;
+    migrated.supportScale = Number(project.supportScale ?? DEFAULTS.supportScale);
+    migrated.titleTrackingAdjust = Number(project.titleTrackingAdjust || 0);
+    migrated.supportTrackingAdjust = Number(project.supportTrackingAdjust || 0);
+    migrated.metaTrackingAdjust = Number(project.metaTrackingAdjust || 0);
+    delete migrated.typeface;
     if (!Array.isArray(migrated.layers) || !migrated.layers.length) {
       migrated.layers = CoverRenderer.createDefaultLayers(migrated);
     }

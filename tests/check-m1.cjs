@@ -46,6 +46,12 @@ for (const layer of first) {
   assert.equal(typeof layer.locked, "boolean");
 }
 assert.ok(first.some((layer) => layer.id === "title" && layer.type === "text"));
+assert.equal(first.find((layer) => layer.id === "title").style.maxLines, 2);
+assert.equal(first.find((layer) => layer.id === "subtitle").style.maxLines, 2);
+assert.equal(first.find((layer) => layer.id === "creditLine").style.maxLines, 1);
+assert.equal(first.find((layer) => layer.id === "title").style.fontFamily, Engine.TYPEFACES.serif);
+assert.deepEqual(Engine.TYPE_ROLES.display.faces, ["serif", "sans", "condensed", "mono"]);
+assert.ok(Engine.TYPE_RHYTHMS.offbeat.supportOffsetX > 0);
 assert.ok(
   first.some(
     (layer) => layer.id === "image-placeholder" && layer.type === "placeholder",
@@ -141,6 +147,13 @@ assert.equal(
 );
 assert.equal(Engine.hitTest(layerStack, 15, 15).id, "lower");
 assert.equal(Engine.hitTest(layerStack, 500, 500), null);
+const wrapContext = {
+  measureText(value) { return { width: Array.from(value).length * 10 }; },
+};
+const japaneseLines = Engine.wrapText(wrapContext, "「さよならもなく、次」", 40);
+assert.ok(japaneseLines.every((line) => !/^[、。，．？！）」』】]/u.test(line)));
+assert.ok(japaneseLines.every((line) => !/[「『（［]$/u.test(line)));
+assert.equal(Engine.graphemes("👩‍🎨").length, 1, "grapheme segmentation must preserve joined emoji");
 
 const calls = [];
 const context = new Proxy(
