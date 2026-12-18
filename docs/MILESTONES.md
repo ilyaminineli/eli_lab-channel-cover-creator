@@ -49,9 +49,14 @@ Acceptance: expose preferences as editable constraints; permit deliberate violat
 
 ## M5 — eli_lab Visual Families & Style DNA
 
-**Direction established; editor family profiles and presets are not yet implemented.**
+**M5.1 status: implemented foundation; browser acceptance remains in progress.** Archive Plate, Collage and Document are versioned, editable profile snapshots stored in each project JSON. The editor supports primary/secondary family selection, hybrid/project notes, project-specific rationale edits and an advanced validated JSON profile editor. Existing compositions are not automatically restyled when the family changes.
 
-The three families are:
+**M5.2 next:** implement family-specific source/material permissions and connect them to reversible image/material controls.
+
+
+The three family profile definitions live in [FAMILY-PROFILES.md](FAMILY-PROFILES.md) and `assets/family-profiles.js`. Their full material/source schemas and mutation ranges are serialised in the project; enforcement is deliberately deferred to M5.2/M5.3.
+
+The families are not colour palettes or layout presets:
 - **ARCHIVE PLATE:** genuine source fragment; source fidelity; purposeful plate geometry; sparse editable annotation; room for negative space; no invented archive marks or routine image distress.
 - **COLLAGE:** source-faithful fragments; juxtaposition, repetition, interruption, visible joins and material contrast; density ranges from sparse to crowded; roughness is purposeful rather than decorative.
 - **DOCUMENT:** genuine documentary evidence; accurate captions and provenance; conservative image treatment; page/index/contact-sheet organisation; no invented facts or fake institutional styling.
@@ -59,8 +64,12 @@ The three families are:
 Family is a starting material grammar, not a rigid layout, palette, mood or emotional register. Hybrid work is allowed, named and reversible. Each profile must record source rules, composition relations, typography optionality, palette relationships, permitted materials, factual locks, mutation ranges and examples.
 
 Exit checks:
+- Project model stores all three editable profile snapshots with schema/version identity.
+- Primary and optional secondary family selections are serialisable.
+- Profile rationale, author notes and full profile JSON edits survive save/load and undo/redo.
+- Legacy projects migrate to Archive Plate metadata without rebuilding layers.
 - Creator can select and switch families without losing layers or source assets.
-- Each family stores its own material and mutation permissions.
+- Each family stores its own material and mutation permissions (M5.2 enforcement).
 - No family silently applies treatments forbidden by its source/factual rules.
 - A hybrid records primary and secondary logic.
 - Existing projects migrate without being destructively restyled.

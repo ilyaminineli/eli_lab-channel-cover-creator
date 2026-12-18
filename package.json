@@ -4,7 +4,7 @@
   "private": true,
   "description": "A minimal, procedural typography and composition studio for eli_lab YouTube covers.",
   "scripts": {
-    "check:m1": "node --check assets/renderer.js && node --check assets/variation.js && node --check assets/app.js && node tests/check-m1.cjs && node tests/check-variation.cjs",
+    "check:m1": "node --check assets/family-profiles.js && node --check assets/renderer.js && node --check assets/variation.js && node --check assets/app.js && node tests/check-m1.cjs && node tests/check-variation.cjs && node tests/check-family-profiles.cjs",
     "test": "npm run check:m1"
   }
 }

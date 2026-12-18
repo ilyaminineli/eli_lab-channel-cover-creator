@@ -75,6 +75,7 @@
 
   let state = {
     ...DEFAULTS,
+    familyProfile: CoverFamilies.createProjectModel("archive-plate"),
     metadata: { ...DEFAULT_METADATA },
     image: null,
     layers: [],
@@ -201,7 +202,22 @@
     });
   }
 
+  function updateFamilyPanel() {
+    const model = CoverFamilies.normalizeProjectModel(state.familyProfile, "archive-plate");
+    state.familyProfile = model;
+    const active = CoverFamilies.getProfile(model, model.primaryFamily);
+    $("familyPrimary").value = model.primaryFamily;
+    $("familySecondary").value = model.secondaryFamily || "none";
+    $("familySummary").textContent = active.thesis;
+    $("familyVersion").textContent = "PROFILE " + active.profileVersion + " / " + active.id.toUpperCase();
+    $("familyRationale").value = active.rationale || "";
+    $("familyIntent").value = model.hybridNote || model.projectNotes || "";
+    const editor = $("familyProfileJson");
+    if (document.activeElement !== editor) editor.value = JSON.stringify(active, null, 2);
+  }
+
   function render() {
+    updateFamilyPanel();
     state.colors = currentPalette();
     state.layers = CoverRenderer.normalizeLayers(state.layers);
     syncEditorialText();
@@ -295,6 +311,10 @@
   function migrateProject(project) {
     const migrated = { ...DEFAULTS, ...project };
     migrated.metadata = { ...DEFAULT_METADATA, ...(project.metadata || {}) };
+    migrated.familyProfile = CoverFamilies.normalizeProjectModel(
+      project.familyProfile,
+      project.familyId || "archive-plate",
+    );
     migrated.titleTypeface =
       project.titleTypeface || project.typeface || DEFAULTS.titleTypeface;
     migrated.supportTypeface =
@@ -730,6 +750,52 @@
       });
     });
 
+    $("familyPrimary").addEventListener("change", (event) => {
+      const nextFamily = event.target.value;
+      if (!CoverFamilies.FAMILY_IDS.includes(nextFamily)) return;
+      pushHistory();
+      state.familyProfile = CoverFamilies.setPrimaryFamily(state.familyProfile, nextFamily);
+      render();
+      $("status").textContent = "FAMILY SELECTED / " + CoverFamilies.getProfile(state.familyProfile, nextFamily).name;
+    });
+    $("familySecondary").addEventListener("change", (event) => {
+      pushHistory();
+      state.familyProfile = CoverFamilies.setSecondaryFamily(state.familyProfile, event.target.value);
+      render();
+      $("status").textContent = state.familyProfile.secondaryFamily
+        ? "HYBRID LOGIC / " + state.familyProfile.primaryFamily + " + " + state.familyProfile.secondaryFamily
+        : "PRIMARY FAMILY / " + state.familyProfile.primaryFamily;
+    });
+    $("familyRationale").addEventListener("change", (event) => {
+      const id = state.familyProfile.primaryFamily;
+      pushHistory();
+      state.familyProfile = CoverFamilies.updateProfile(state.familyProfile, id, { rationale: event.target.value });
+      render();
+    });
+    $("familyIntent").addEventListener("change", (event) => {
+      pushHistory();
+      const note = event.target.value;
+      state.familyProfile = {
+        ...state.familyProfile,
+        hybridNote: state.familyProfile.secondaryFamily ? note : "",
+        projectNotes: state.familyProfile.secondaryFamily ? state.familyProfile.projectNotes : note,
+      };
+      render();
+    });
+    $("applyFamilyProfile").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse($("familyProfileJson").value);
+        const id = state.familyProfile.primaryFamily;
+        const validated = CoverFamilies.replaceProfile(state.familyProfile, id, parsed);
+        pushHistory();
+        state.familyProfile = validated;
+        render();
+        $("status").textContent = "FAMILY PROFILE UPDATED / " + id.toUpperCase();
+      } catch (error) {
+        $("status").textContent = "PROFILE NOT APPLIED / " + error.message;
+      }
+    });
+
     $("variationStrength").addEventListener("input", (event) => {
       $("variationStrengthValue").textContent = Number(event.target.value).toFixed(2);
     });
@@ -776,6 +842,7 @@
       variationCandidates = [];
       state = {
         ...DEFAULTS,
+        familyProfile: CoverFamilies.createProjectModel("archive-plate"),
         metadata: { ...DEFAULT_METADATA },
         image: null,
         layers: [],

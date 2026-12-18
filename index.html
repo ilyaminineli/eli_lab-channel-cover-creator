@@ -10,6 +10,7 @@
     />
     <title>eli_lab — Channel Cover Creator</title>
     <link rel="stylesheet" href="assets/styles.css" />
+    <script src="assets/family-profiles.js" defer></script>
     <script src="assets/renderer.js" defer></script>
     <script src="assets/variation.js" defer></script>
     <script src="assets/app.js" defer></script>
@@ -138,9 +139,36 @@
             ><input id="imageY" type="range" min="0" max="100" value="50"
           /></label>
         </section>
-        <section class="control-section">
+        <section class="control-section family-section" aria-labelledby="familyHeading">
           <div class="section-title">
             <span>04</span>
+            <h2 id="familyHeading">Visual family</h2>
+          </div>
+          <label>Primary family<select id="familyPrimary">
+            <option value="archive-plate">Archive Plate</option>
+            <option value="collage">Collage</option>
+            <option value="document">Document</option>
+          </select></label>
+          <label>Secondary logic<select id="familySecondary">
+            <option value="none">None</option>
+            <option value="archive-plate">Archive Plate</option>
+            <option value="collage">Collage</option>
+            <option value="document">Document</option>
+          </select></label>
+          <p id="familySummary" class="hint"></p>
+          <p id="familyVersion" class="family-version"></p>
+          <label>Project-specific rationale<textarea id="familyRationale" rows="3" maxlength="600"></textarea></label>
+          <label>Hybrid / project note<textarea id="familyIntent" rows="3" maxlength="1000" placeholder="Explain how the secondary family relates to the primary family, or note a project-specific departure."></textarea></label>
+          <details class="family-profile-editor">
+            <summary>Edit active family profile / JSON</summary>
+            <p class="hint">Edits are saved in this project. They do not change the built-in profile or restyle the current composition.</p>
+            <textarea id="familyProfileJson" rows="12" spellcheck="false" aria-label="Active family profile JSON"></textarea>
+            <button id="applyFamilyProfile" class="button secondary" type="button">Apply profile edits</button>
+          </details>
+        </section>
+        <section class="control-section">
+          <div class="section-title">
+            <span>05</span>
             <h2>Composition</h2>
           </div>
           <label
