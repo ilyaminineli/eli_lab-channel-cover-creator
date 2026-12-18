@@ -230,8 +230,8 @@
         <section class="control-section variation-section">
           <div class="section-title"><span>06</span><h2>Variation atlas</h2></div>
           <label>Mode<select id="variationMode">
-            <option value="neighbour">Neighbour / subtle refinement</option>
-            <option value="explore" selected>Explore / balanced changes</option>
+            <option value="neighbour" selected>Neighbour / subtle refinement</option>
+            <option value="explore">Explore / balanced changes</option>
             <option value="remix">Remix / broader recombination</option>
             <option value="wild">Wild / radical alternatives</option>
           </select></label>
@@ -256,7 +256,6 @@
             <button id="reset" class="button secondary">Reset</button>
           </div>
           <p class="hint">Generate editable alternatives. Your title, credits and artwork stay fixed; only the selected visual scope evolves.</p>
-          <div id="variationResults" class="variation-results" aria-live="polite"></div>
         </section>
         <details class="advanced-editing">
           <summary>Advanced / manual layer controls</summary>
@@ -385,6 +384,18 @@
           </div>
           <span>1280 × 720 PX</span>
         </div>
+        <section
+          id="variationGallery"
+          class="variation-gallery"
+          aria-label="Generated cover candidates"
+          hidden
+        >
+          <div class="variation-gallery-head">
+            <p class="kicker">VARIATION ATLAS / CANDIDATES</p>
+            <span>SELECT A CANDIDATE TO APPLY</span>
+          </div>
+          <div id="variationResults" class="variation-results" aria-live="polite"></div>
+        </section>
         <div class="principle-note">
           <span class="note-mark">NOTE /</span>
           <p>

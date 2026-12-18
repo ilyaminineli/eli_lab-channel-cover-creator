@@ -670,6 +670,8 @@
   let variationCandidates = [];
   function generateVariationSet() {
     if ($("variationScope").value === "image" && !state.imageData) {
+      $("variationGallery").hidden = true;
+      $("variationResults").replaceChildren();
       $("status").textContent = "ADD AN IMAGE TO VARY IMAGE TREATMENT";
       return;
     }
@@ -681,6 +683,7 @@
     });
     const container = $("variationResults");
     container.replaceChildren();
+    $("variationGallery").hidden = false;
     variationCandidates.forEach((candidate, index) => {
       const card = document.createElement("article");
       card.className = "variation-card";
@@ -773,6 +776,9 @@
 
     $("reset").addEventListener("click", () => {
       pushHistory();
+      $("variationGallery").hidden = true;
+      $("variationResults").replaceChildren();
+      variationCandidates = [];
       state = {
         ...DEFAULTS,
         metadata: { ...DEFAULT_METADATA },

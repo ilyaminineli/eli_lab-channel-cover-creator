@@ -57,7 +57,7 @@ Non-destructive paper, ink, toner, photocopy, halftone, film grain, dust, scratc
 
 ## M9 — Variation Atlas & Evolution
 
-**Status: active; deterministic candidate engine implemented.** Generate 4/6/8/12 candidates; Neighbour/Explore/Remix/Wild modes; Balanced, Composition, Colour, Texture, Typography and Image scopes; mutation strength; deterministic seeds; preview cards and one-click application. Neighbour makes local refinements without changing layout, type family or image treatment; broader modes can recompose. Next: parameter-group locks, candidate comparison/recombination, diversity scoring and history. Editorial copy, credits and artwork remain fixed during visual mutation.
+**Status: active; deterministic candidate engine implemented.** Generate 4/6/8/12 candidates; Neighbour/Explore/Remix/Wild modes; Balanced, Composition, Colour, Texture, Typography and Image scopes; mutation strength; deterministic seeds; preview cards in the main stage (rather than the narrow controls rail) and one-click application. Neighbour makes local refinements without changing layout, type family or image treatment; broader modes can recompose. Next: parameter-group locks, candidate comparison/recombination, diversity scoring and history. Editorial copy, credits and artwork remain fixed during visual mutation.
 
 ## M10 — Metadata & Editorial Context
 
