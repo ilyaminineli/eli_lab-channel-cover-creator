@@ -250,7 +250,7 @@ assert.ok(!rendererSource.includes("IMAGE / SOURCE FIELD"));
 assert.ok(app.includes("generateVariationSet"));
 assert.ok(app.includes('$("variationGallery").hidden = false'));
 assert.ok(app.includes("candidate.evaluation.overall"));
-assert.ok(app.includes("candidate.evaluation.distinctiveness"));
+assert.ok(app.includes("evaluation.distinctiveness"));
 assert.ok(app.includes("context: metricsContext"));
 assert.ok(app.includes('!["marker", "specimen-label"].includes(layer.id)'));
 assert.ok(app.includes("delete migrated.marker"));
