@@ -45,7 +45,7 @@ Named editable plates, separate style components, image/text replacement, versio
 
 ## M6 — Production & Export
 
-Exact-size PNG export, larger working resolutions, thumbnail-scale preview, safe-area checks, font/image readiness, naming templates, batch export and portable bundles.
+**Status: 4K YouTube video-thumbnail export implemented.** The editor previews at 1280 × 720 and exports 3840 × 2160 PNG, waits for fonts, and warns if the PNG exceeds the 50 MB desktop upload limit. Remaining M6 work: JPG export/quality control, batch export, safe-area audit and portable bundles.
 
 ## M7 — Procedural Vision Engine
 
@@ -57,7 +57,7 @@ Non-destructive paper, ink, toner, photocopy, halftone, film grain, dust, scratc
 
 ## M9 — Variation Atlas & Evolution
 
-**Status: active; deterministic candidate engine implemented.** Generate 4/6/8/12 candidates; Neighbour/Explore/Remix/Wild modes; Balanced, Composition, Colour, Texture, Typography and Image scopes; mutation strength; deterministic seeds; preview cards and one-click application. Next: parameter-group locks, candidate comparison/recombination, diversity scoring and history. Editorial copy, credits and the artwork remain fixed during visual mutation.
+**Status: active; deterministic candidate engine implemented.** Generate 4/6/8/12 candidates; Neighbour/Explore/Remix/Wild modes; Balanced, Composition, Colour, Texture, Typography and Image scopes; mutation strength; deterministic seeds; preview cards and one-click application. Neighbour makes local refinements without changing layout, type family or image treatment; broader modes can recompose. Next: parameter-group locks, candidate comparison/recombination, diversity scoring and history. Editorial copy, credits and artwork remain fixed during visual mutation.
 
 ## M10 — Metadata & Editorial Context
 

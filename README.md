@@ -9,7 +9,8 @@ A local-first procedural composition studio for eli_lab YouTube video covers. It
 - Canvas selection, drag positioning, keyboard nudging, numeric geometry and alignment actions.
 - Grid and edge snapping, selected-object guides and text-fit/overflow warnings.
 - Deterministic seeded composition geometry and dark chromatic palettes combining mineral yellow, violet, teal and warm oxide.
-- Candidate-first variations: 4/6/8/12 alternatives, Neighbour/Explore/Remix/Wild modes, scoped mutations and one-click application.
+- Candidate-first variations: 4/6/8/12 alternatives, gentle Neighbour refinements, broader Explore/Remix/Wild modes, scoped mutations and one-click application.
+- 4K export reports file size and warns when a PNG exceeds YouTube's desktop upload limit.
 - Real project defaults from the eli_lab reference video “さよならもなく — Without Farewell | Chis-A (知声) Original Song”.
 - Editable cover title and supporting typography kept separate from full platform metadata.
 - Project JSON save/load and undo/redo.

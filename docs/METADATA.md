@@ -9,11 +9,11 @@ Metadata supplies editorial context. It must not silently replace the designed c
 - Subtitle: supporting editorial phrase.
 - Eyebrow: series/publication context.
 - Credits: performers/production context.
-- Marker: date, duration, episode or sequence.
+- Optional marker: date, duration, episode or sequence. This remains metadata only and is not automatically rendered on the cover.
 
 ## YouTube thumbnail output
 
-The composition remains 16:9. YouTube currently recommends 3840 × 2160 for standard video thumbnails, accepts JPG or PNG, recommends a 16:9 aspect ratio and sets a 640 px minimum video-thumbnail width. The desktop upload limit is 50 MB. The editor keeps a 1280 × 720 preview for responsive work and exports at 3840 × 2160 (3×). Check the file size before upload. See [YouTube Help — Add custom thumbnails](https://support.google.com/youtube/answer/72431).
+The composition remains 16:9. YouTube currently recommends 3840 × 2160 for standard video thumbnails, accepts JPG or PNG, recommends a 16:9 aspect ratio and sets a 640 px minimum video-thumbnail width. The desktop upload limit is 50 MB. The exporter reports the generated PNG size and warns when it exceeds that limit. The editor keeps a 1280 × 720 preview for responsive work and exports at 3840 × 2160 (3×). Check the file size before upload. See [YouTube Help — Add custom thumbnails](https://support.google.com/youtube/answer/72431).
 
 ## Source hierarchy
 
@@ -41,9 +41,9 @@ Retrieved from the user's connected YouTube source on 18 December 2026:
 
 - Cover title: **さよならもなく**
 - Supporting title: **WITHOUT FAREWELL**
-- Eyebrow: **eli_lab**
+- Eyebrow: **ELI LAB / ORIGINAL MUSIC VIDEO**
 - Credits: **知声 (Chis-A) · VoiSona / ORIGINAL SONG**
-- Marker: **13 NOV 2026 / 03:13**
+- Marker: **omitted from the cover by design**
 
 ## Key handling
 

@@ -1,6 +1,6 @@
 {
   "name": "eli-lab-channel-cover-creator",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "A procedural composition studio for eli_lab YouTube covers.",
   "scripts": {

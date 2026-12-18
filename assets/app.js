@@ -891,7 +891,16 @@
       state.colors = currentPalette();
       CoverRenderer.render(output, state);
       output.toBlob((blob) => {
-        if (blob) download(blob, "eli-lab-cover-3840x2160.png");
+        if (!blob) {
+          $("status").textContent = "EXPORT FAILED — TRY AGAIN";
+          return;
+        }
+        download(blob, "eli-lab-cover-3840x2160.png");
+        const sizeMb = blob.size / (1024 * 1024);
+        $("status").textContent =
+          sizeMb > 50
+            ? `EXPORTED / ${sizeMb.toFixed(1)} MB — OVER YOUTUBE'S 50 MB LIMIT`
+            : `EXPORTED / 3840 × 2160 / ${sizeMb.toFixed(1)} MB`;
       }, "image/png");
     });
 
