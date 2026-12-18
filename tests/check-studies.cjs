@@ -79,4 +79,4 @@ for (const token of ['id="randomise"', 'id="generateAgain"', 'id="variationGalle
 for (const token of ['id="studyPreviewScale"', 'id="toggleStudyExcluded"', 'id="restoreStudyParent"', 'id="studySummary"', 'id="familyProfileJson"', 'id="variationMode"', 'id="variationScope"']) {
   assert.ok(!html.includes(token), "Study-engine control should not be exposed in the default UI: " + token);
 }
-console.log("M5.5 checks passed: relationship studies, family intersection, exact mutations, parent preservation, remix and comparison controls.");
+console.log("M5.5 engine checks passed: relationship studies, family intersection, exact mutations, parent preservation and deterministic comparisons.");

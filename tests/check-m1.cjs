@@ -250,7 +250,7 @@ assert.ok(!rendererSource.includes("IMAGE / SOURCE FIELD"));
 assert.ok(app.includes("generateVariationSet"));
 assert.ok(app.includes('$("variationGallery").hidden = false'));
 assert.ok(app.includes("renderVariationStudy"));
-assert.ok(app.includes("candidate.evaluation.notes"));
+assert.ok(app.includes("CoverVariation.generateCandidates(state"), "the quick generator calls the internal evaluation engine");
 assert.ok(!app.includes("candidate.evaluation.overall"), "M5.5 must not expose a composite candidate winner score");
 assert.ok(!app.includes("candidate.rank"), "M5.5 must not assign automatic candidate ranks");
 assert.ok(app.includes("context: metricsContext"));
