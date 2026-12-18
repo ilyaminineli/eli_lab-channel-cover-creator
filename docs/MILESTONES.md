@@ -118,7 +118,6 @@ Exit checks:
 **M6.4 status: implemented; browser acceptance remains pending.** The default workflow is now a one-click generator: cover text plus optional image → four balanced alternatives → choose one → export. The generator fixes sensible internal defaults for count, mode, scope and strength, advances its seed on each run, and keeps family/source/material rules inside the engine. Manual family, source, composition, typography and layer controls remain available under the closed Fine-tune panel. Raw profile JSON editing and project-bundle workflows are not exposed.
 
 **Deferred / not in the current product workflow:** portable bundles, explicit manifests/hashes and batch export. Internal project/profile structures remain implementation details; the default generator does not ask the creator to manage them.
-- M6.5 — Batch export: only after portable bundles and per-project export settings are stable.
 
 M6.1 acceptance:
 - PNG and JPEG export at exactly 3840 × 2160 from the same authored state.

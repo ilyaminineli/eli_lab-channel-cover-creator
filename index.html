@@ -33,8 +33,7 @@
             An adjustable visual system for video headers. Build deliberately,
             or let the system produce a variation.
           </p>
-        </div>
-<section class="control-section">
+        </div><section class="control-section">
           <div class="section-title">
             <span>01</span>
             <h2>Cover text</h2>
@@ -69,54 +68,26 @@
           /></label>
 
           
-        </section>
-<section class="quick-image control-section">
+        </section><section class="quick-image control-section">
   <div class="section-title"><span>02</span><h2>Source image</h2></div>
   <label class="upload-button" for="imageInput"
             >＋ Add image / fragments
             <small>Optional · the generator works without an image too</small></label
-          ><input
+          >
+<input
             id="imageInput"
             class="visually-hidden"
             type="file"
             accept="image/*"
             multiple
           />
-          <div class="button-row">
-            <button id="removeImage" class="button secondary">Remove selected</button
-            ><button id="duplicateFragment" class="button secondary">Duplicate fragment</button
-            ><button id="fitImage" class="button secondary">Fit selected</button>
-          </div>
-          <label
-            >Image scale <output id="imageScaleValue">1.00×</output
-            ><input
-              id="imageScale"
-              type="range"
-              min="0.5"
-              max="2.5"
-              value="1"
-              step="0.01" /></label
-          ><label
-            >Horizontal position <output id="imageXValue">50%</output
-            ><input
-              id="imageX"
-              type="range"
-              min="0"
-              max="100"
-              value="50" /></label
-          ><label
-            >Vertical position <output id="imageYValue">50%</output
-            ><input id="imageY" type="range" min="0" max="100" value="50"
-          /></label>
-<input id="fragmentMaterialStrength" type="range" min="0" max="1" step="0.01" value="0.28" />
 </section>
 <section class="quick-generate control-section">
   <div class="section-title"><span>03</span><h2>Generate</h2></div>
   <p class="hint">Explore composition, typography and colour together. You do not need to tune settings first.</p>
   <button id="randomise" class="button primary quick-generate-button" type="button">Generate 4 cover directions ↗</button>
   <button id="reset" class="button secondary" type="button">Start over</button>
-</section>
-<section class="control-section">
+</section><section class="control-section">
           <div class="section-title">
             <span>09</span>
             <h2>History & export</h2>
@@ -147,8 +118,7 @@
             <input id="jpegQuality" type="range" min="60" max="100" step="1" value="92" />
             <p class="help-text">PNG is lossless. JPEG quality applies only to JPG exports. Output dimensions are exact.</p>
           </div>
-        </section>
-<details class="fine-tune">
+        </section><details class="fine-tune">
   <summary>Fine-tune / manual controls</summary>
   <div class="fine-tune-content">
     <section class="control-section">
@@ -180,13 +150,80 @@
             The full platform title and description stay separate from the
             designed cover text.
           </p>
-        </section>
-    <section class="control-section">
+        </section><section class="control-section">
           <div class="section-title">
             <span>03</span>
             <h2>Image</h2>
           </div>
           
+          <div class="button-row">
+            <button id="removeImage" class="button secondary">Remove selected</button
+            ><button id="duplicateFragment" class="button secondary">Duplicate fragment</button
+            ><button id="fitImage" class="button secondary">Fit selected</button>
+          </div>
+          <label
+            >Image scale <output id="imageScaleValue">1.00×</output
+            ><input
+              id="imageScale"
+              type="range"
+              min="0.5"
+              max="2.5"
+              value="1"
+              step="0.01" /></label
+          ><label
+            >Horizontal position <output id="imageXValue">50%</output
+            ><input
+              id="imageX"
+              type="range"
+              min="0"
+              max="100"
+              value="50" /></label
+          ><label
+            >Vertical position <output id="imageYValue">50%</output
+            ><input id="imageY" type="range" min="0" max="100" value="50"
+          /></label>
+          <label>Image fit<select id="imageFit">
+            <option value="cover" selected>Crop to frame</option>
+            <option value="contain">Fit entire source</option>
+          </select></label>
+          <p id="imageFitHint" class="hint">Fit preserves source aspect ratio. Cropping is a reversible viewport operation.</p>
+          <div class="source-record-panel">
+            <p class="source-kicker">SOURCE INTEGRITY / ORIGINAL RETAINED</p>
+            <p id="sourceIntegrity" class="source-integrity" role="status">NO SOURCE IMAGE</p>
+            <label>Declared source kind<select id="sourceKind">
+              <option value="unclassified">Unclassified / not yet recorded</option>
+              <option value="video-frame">Video frame</option>
+              <option value="creator-artwork">Creator artwork</option>
+              <option value="photograph">Photograph</option>
+              <option value="scan">Scan</option>
+              <option value="typography-fragment">Typography fragment</option>
+              <option value="approved-fragment">Approved fragment</option>
+              <option value="installation-view">Installation view</option>
+              <option value="performance-photograph">Performance photograph</option>
+              <option value="actual-interface-capture">Actual interface capture</option>
+              <option value="location-record">Location record</option>
+              <option value="object-photograph">Object photograph</option>
+            </select></label>
+            <p id="sourceKindHint" class="hint">Source category is declared by the creator, never inferred from pixels.</p>
+            <label>Source / provenance note<textarea id="sourceNote" rows="2" maxlength="800" placeholder="Where did this image come from? What does it document?"></textarea></label>
+          </div>
+          <div class="fragment-panel">
+            <p class="source-kicker">FRAGMENT INSTANCE / INDEPENDENT COMPOSITION</p>
+            <p id="fragmentSelectionSummary" class="source-integrity">NO FRAGMENTS</p>
+            <label>Fragment role<select id="fragmentRole">
+              <option value="primary">Primary</option>
+              <option value="supporting">Supporting</option>
+              <option value="detail">Detail</option>
+              <option value="repeated">Repeated / motif</option>
+            </select></label>
+            <label>Fragment note<textarea id="fragmentNote" rows="2" maxlength="500" placeholder="What does this fragment contribute to the composition?"></textarea></label>
+            <label>Per-fragment material<select id="fragmentMaterial">
+              <option value="source">Source / unchanged</option>
+              <option value="photocopy">Photocopy simulation</option>
+              <option value="grain">Source-specific grain simulation</option>
+            </select></label>
+            <label>Material strength <output id="fragmentMaterialStrengthValue">0.28</output>
+              <input id="fragmentMaterialStrength" type="range" min="0" max="1" step="0.01" value="0.28" />
             </label>
             <p id="fragmentMaterialHint" class="hint">Per-fragment material simulations are clipped to the selected source area and remain reversible.</p>
           </div>
@@ -202,8 +239,7 @@
             <button id="applyFragmentRelationship" class="button secondary" type="button">Apply relationship</button>
             <p id="relationshipDiagnostics" class="hint" role="status">Add another fragment to establish a relationship.</p>
           </div>
-        </section>
-    <section class="control-section family-section" aria-labelledby="familyHeading">
+        </section><section class="control-section family-section" aria-labelledby="familyHeading">
           <div class="section-title">
             <span>04</span>
             <h2 id="familyHeading">Visual family</h2>
@@ -234,9 +270,7 @@
             <p id="safeAreaWarning" class="fit-warning" role="status">TEXT SAFE AREA: CLEAR</p>
             <p class="hint">Checks visible text bounds only. Image and background bleeds may be intentional. A contact warning is technical information, not an aesthetic grade or layout restriction.</p>
           </div>
-          
-        </section>
-    <section class="control-section">
+                  </section><section class="control-section">
           <div class="section-title">
             <span>05</span>
             <h2>Composition</h2>
@@ -283,8 +317,7 @@
               value="0.18"
           /></label>
           <p id="textureHint" class="hint">Global overlays are unavailable unless they can be applied to source fragments independently.</p>
-        </section>
-    <section class="control-section">
+        </section><section class="control-section">
           <div class="section-title">
             <span>05</span>
             <h2>Appearance</h2>
@@ -311,8 +344,7 @@
               value="1"
           /></label>
           <p id="contrastHint" class="hint">Contrast is applied at render time.</p>
-        </section>
-    <section class="control-section typography-section">
+        </section><section class="control-section typography-section">
           <div class="section-title"><span>06</span><h2>Typography</h2></div>
           <label>Display role<select id="titleTypeface">
             <option value="serif" selected>Serif / literary</option>
@@ -336,8 +368,7 @@
             <option value="offbeat">Offbeat / uneven</option>
           </select></label>
           <p class="hint">Roles stay distinct. Rhythm changes proportion and spacing; the variation engine explores expressive combinations.</p>
-        </section>
-    <details class="advanced-editing">
+        </section><details class="advanced-editing">
           <summary>Advanced / manual layer controls</summary>
 <section class="control-section">
           <div class="section-title">
@@ -403,9 +434,9 @@
           </p>
         </section>
         </details>
+
   </div>
-</details>
-<footer class="panel-foot">
+</details><footer class="panel-foot">
           IDENTITY IS NOT A TEMPLATE.<br />COMPOSITION IS A SET OF CHOICES.
         </footer>
 </aside>

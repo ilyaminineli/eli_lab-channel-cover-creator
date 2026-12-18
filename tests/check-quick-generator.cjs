@@ -44,5 +44,5 @@ for (const removed of [
 assert.ok(styles.includes(".quick-result-card"));
 assert.ok(styles.includes(".fine-tune"));
 assert.ok(milestones.includes("M6.4 status: implemented"));
-assert.ok(milestones.includes("portable bundles are not part of the current product workflow"));
+assert.ok(milestones.includes("explicit manifests/hashes and batch export"));
 console.log("M6.4 checks passed: one-click four-option generation, clean result selection, advanced controls tucked away, no raw JSON/bundle UI.");
