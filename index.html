@@ -138,6 +138,31 @@
             >Vertical position <output id="imageYValue">50%</output
             ><input id="imageY" type="range" min="0" max="100" value="50"
           /></label>
+          <label>Image fit<select id="imageFit">
+            <option value="cover" selected>Crop to frame</option>
+            <option value="contain">Fit entire source</option>
+          </select></label>
+          <p id="imageFitHint" class="hint">Fit preserves source aspect ratio. Cropping is a reversible viewport operation.</p>
+          <div class="source-record-panel">
+            <p class="source-kicker">SOURCE INTEGRITY / ORIGINAL RETAINED</p>
+            <p id="sourceIntegrity" class="source-integrity" role="status">NO SOURCE IMAGE</p>
+            <label>Declared source kind<select id="sourceKind">
+              <option value="unclassified">Unclassified / not yet recorded</option>
+              <option value="video-frame">Video frame</option>
+              <option value="creator-artwork">Creator artwork</option>
+              <option value="photograph">Photograph</option>
+              <option value="scan">Scan</option>
+              <option value="typography-fragment">Typography fragment</option>
+              <option value="approved-fragment">Approved fragment</option>
+              <option value="installation-view">Installation view</option>
+              <option value="performance-photograph">Performance photograph</option>
+              <option value="actual-interface-capture">Actual interface capture</option>
+              <option value="location-record">Location record</option>
+              <option value="object-photograph">Object photograph</option>
+            </select></label>
+            <p id="sourceKindHint" class="hint">Source category is declared by the creator, never inferred from pixels.</p>
+            <label>Source / provenance note<textarea id="sourceNote" rows="2" maxlength="800" placeholder="Where did this image come from? What does it document?"></textarea></label>
+          </div>
         </section>
         <section class="control-section family-section" aria-labelledby="familyHeading">
           <div class="section-title">
@@ -159,6 +184,9 @@
           <p id="familyVersion" class="family-version"></p>
           <label>Project-specific rationale<textarea id="familyRationale" rows="3" maxlength="600"></textarea></label>
           <label>Hybrid / project note<textarea id="familyIntent" rows="3" maxlength="1000" placeholder="Explain how the secondary family relates to the primary family, or note a project-specific departure."></textarea></label>
+          <label class="check-label"><input id="familyMaterialOverride" type="checkbox" /> Override family source/material restrictions</label>
+          <label>Override reason<textarea id="familyMaterialOverrideReason" rows="2" maxlength="500" placeholder="Required to activate an override (at least 8 characters)."></textarea></label>
+          <p id="familyMaterialPolicySummary" class="hint" role="status">Active source rules are shown here.</p>
           <details class="family-profile-editor">
             <summary>Edit active family profile / JSON</summary>
             <p class="hint">Edits are saved in this project. They do not change the built-in profile or restyle the current composition.</p>
@@ -189,17 +217,18 @@
             </select></label
           ><label
             >Image treatment<select id="imageTreatment">
-              <option value="photo">Photographic</option>
+              <option value="photo">Source / unfiltered</option>
               <option value="mono">Monochrome</option>
               <option value="duotone">Warm duotone</option>
               <option value="invert">Inverted</option>
-            </select></label
-          ><label
+            </select></label>
+          <p id="imageTreatmentHint" class="hint">Image treatment is a reversible renderer filter; the imported source bytes are never rewritten.</p>
+          <label
             >Texture<select id="texture">
+              <option value="none" selected>None</option>
               <option value="grain">Fine grain</option>
               <option value="grid">Technical grid</option>
               <option value="lines">Contour lines</option>
-              <option value="none">None</option>
             </select></label
           ><label
             >Density <output id="densityValue">0.18</output
@@ -211,6 +240,7 @@
               step="0.01"
               value="0.18"
           /></label>
+          <p id="textureHint" class="hint">Global overlays are unavailable unless they can be applied to source fragments independently.</p>
         </section>
         <section class="control-section">
           <div class="section-title">
@@ -238,6 +268,7 @@
               step="0.01"
               value="1"
           /></label>
+          <p id="contrastHint" class="hint">Contrast is applied at render time.</p>
         </section>
         <section class="control-section typography-section">
           <div class="section-title"><span>06</span><h2>Typography</h2></div>

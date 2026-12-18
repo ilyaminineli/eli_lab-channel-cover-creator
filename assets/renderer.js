@@ -317,6 +317,8 @@
       imageX: state.imageX ?? 50,
       imageY: state.imageY ?? 50,
       imageTreatment: state.imageTreatment || "photo",
+      imageContrast: state.contrast ?? 1,
+      imageFit: state.imageFit || "cover",
       style: { strokeToken: "accent", strokeWidth: 2, dash: [10, 12] },
     };
     if (state.imageData) {
@@ -725,9 +727,16 @@
   function drawImage(ctx, state, layer) {
     if (!state.image) return;
     const image = state.image;
-    const scale =
-      Math.max(layer.width / image.width, layer.height / image.height) *
-      (Number(layer.imageScale) || 1);
+    const policy = state.materialPolicy || null;
+    const fit = layer.imageFit || state.imageFit || "cover";
+    let imageScale = Number(layer.imageScale) || 1;
+    if (policy && policy.cropMustBeExplicit && fit === "contain") {
+      imageScale = Math.min(1, imageScale);
+    }
+    const baseScale = fit === "contain"
+      ? Math.min(layer.width / image.width, layer.height / image.height)
+      : Math.max(layer.width / image.width, layer.height / image.height);
+    const scale = baseScale * imageScale;
     const drawWidth = image.width * scale;
     const drawHeight = image.height * scale;
     const drawX =
@@ -739,10 +748,13 @@
     ctx.beginPath();
     ctx.rect(layer.x, layer.y, layer.width, layer.height);
     ctx.clip();
-    const treatment =
-      IMAGE_FILTERS[layer.imageTreatment || state.imageTreatment] || "none";
-    const contrast =
-      0.7 + Math.max(0, Math.min(1, Number(state.contrast ?? 1))) * 0.8;
+    const requestedTreatment = layer.imageTreatment || state.imageTreatment || "photo";
+    const treatmentAllowed = !policy || policy.allowedImageTreatments.includes(requestedTreatment);
+    const treatment = treatmentAllowed ? IMAGE_FILTERS[requestedTreatment] || "none" : "none";
+    const contrastAllowed = !policy || policy.allowSourceContrast;
+    const contrast = contrastAllowed
+      ? 0.7 + Math.max(0, Math.min(1, Number(layer.imageContrast ?? state.contrast ?? 1))) * 0.8
+      : 1;
     ctx.filter = `${treatment} contrast(${contrast})`;
     ctx.drawImage(image, drawX, drawY, drawWidth, drawHeight);
     ctx.filter = "none";
@@ -752,8 +764,10 @@
   function drawTexture(ctx, state, layer) {
     const random = seededRandom(Number(state.seed) + 91);
     const density = Math.max(0, Math.min(1, Number(state.density ?? 0.18)));
-    const mode = state.texture || "grain";
+    const mode = state.texture || "none";
+    const policy = state.materialPolicy || null;
     if (mode === "none" || density === 0) return;
+    if (policy && !policy.allowedOverlayTextures.includes(mode)) return;
     ctx.save();
     ctx.globalAlpha = Number(layer.opacity ?? 0.18);
     ctx.strokeStyle = state.colors.accent;

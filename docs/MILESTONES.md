@@ -51,7 +51,9 @@ Acceptance: expose preferences as editable constraints; permit deliberate violat
 
 **M5.1 status: implemented foundation; browser acceptance remains in progress.** Archive Plate, Collage and Document are versioned, editable profile snapshots stored in each project JSON. The editor supports primary/secondary family selection, hybrid/project notes, project-specific rationale edits and an advanced validated JSON profile editor. Existing compositions are not automatically restyled when the family changes.
 
-**M5.2 next:** implement family-specific source/material permissions and connect them to reversible image/material controls.
+**M5.2 status: implemented foundation; browser acceptance remains in progress.** Family profiles govern accepted source-kind declarations, image-filter permissions, contrast, image fitting and texture overlays. Hybrid permissions use intersection. Original image bytes remain embedded and unmodified; per-layer source records retain file metadata and provenance notes. Material overrides require a recorded reason.
+
+**M5.3 next:** extend the policy model to multiple source fragments and per-fragment material passes; do not substitute a global collage texture for per-fragment treatment.
 
 
 The three family profile definitions live in [FAMILY-PROFILES.md](FAMILY-PROFILES.md) and `assets/family-profiles.js`. Their full material/source schemas and mutation ranges are serialised in the project; enforcement is deliberately deferred to M5.2/M5.3.
@@ -69,8 +71,11 @@ Exit checks:
 - Profile rationale, author notes and full profile JSON edits survive save/load and undo/redo.
 - Legacy projects migrate to Archive Plate metadata without rebuilding layers.
 - Creator can select and switch families without losing layers or source assets.
-- Each family stores its own material and mutation permissions (M5.2 enforcement).
-- No family silently applies treatments forbidden by its source/factual rules.
+- Each family stores and enforces source/material permissions.
+- Forbidden treatments are suspended at render time without deleting saved settings or mutating the source.
+- Global textures are unavailable where the renderer cannot apply them per fragment.
+- Material-rule overrides require a recorded reason and remain reversible.
+- Legacy material choices are retained and explicitly marked for review.
 - A hybrid records primary and secondary logic.
 - Existing projects migrate without being destructively restyled.
 

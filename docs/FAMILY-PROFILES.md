@@ -76,3 +76,45 @@ M5.1 does not yet:
 - implement perceptual or virality scores.
 
 These belong to later milestones. The profile is descriptive and editable at this stage; enforcement must remain explicit and reversible.
+
+
+## M5.2 — Source and material enforcement
+
+The profile's source and material fields now drive the image and texture controls. The current editor has one artwork source layer; image treatment and contrast are stored on that layer for later multi-fragment expansion.
+
+### Source records
+
+An imported file retains the original data URL in project state and records filename, MIME type, byte size, last-modified timestamp, intrinsic pixel dimensions, a creator-declared source kind and a provenance/context note. Source kind is a declaration, not an image classifier. Legacy projects without file-level details are marked `unrecorded-legacy`; no origin, date or authorship is invented.
+
+Image filters are applied only during drawing. Cover/contain fitting and positioning clip the display viewport; the stored original is not rewritten. Source records are part of the image layer and survive JSON save/load and undo/redo.
+
+### Effective material policy
+
+The profile's source/material fields include:
+- `source.acceptedKinds`: categories the creator may declare for the source.
+- `materials.sourceImageTreatments`: supported source-image filters.
+- `materials.allowSourceContrast`: whether the contrast control can affect the source.
+- `materials.overlayTextures`: allowed whole-canvas overlays.
+- `materials.imageFits`: permitted contain/cover framing modes.
+- `materials.recommendedImageFit`: a recommendation, never an automatic restyle.
+- `materials.cropMustBeExplicit`: under Document, scaling beyond a contained source is clamped until Crop to frame is explicitly selected.
+
+Hybrid rules use the **intersection** of both families' permissions. A secondary family can tighten source/material handling, but cannot silently weaken Document's source-fidelity restrictions.
+
+| Family | Source filters | Contrast | Recommended fit | Global texture overlays |
+|---|---|---|---|---|
+| Archive Plate | Source, monochrome | Allowed | Crop to frame | None |
+| Collage | Source, monochrome, duotone, invert | Allowed | Crop to frame | None |
+| Document | Source only | Locked | Fit entire source | None |
+
+These permissions are policy, not visual presets. Choosing a family does not rewrite image position, scale, fit, filter or palette. A prohibited existing filter is suspended at render time; its saved selection remains in the project and returns if the creator chooses an allowed family or records an explicit override.
+
+Global grain/grid/contour overlays are not permitted by default in any family because the renderer applies them to the entire canvas, not individual source fragments. This would violate Collage's per-fragment material logic and can fabricate surface qualities for Archive Plate or Document. Per-fragment material passes are deferred until the renderer can address source layers independently.
+
+### Explicit material override
+
+A creator can request an override, but it becomes active only when its reason contains at least eight characters. The reason is stored in the project. Overrides enable the currently supported filters/overlays and source-kind declarations; they never alter or replace the embedded original image.
+
+### Legacy projects
+
+Old projects keep existing filter, contrast and texture choices. When a legacy project uses a non-neutral material setting and has no override record, migration marks that choice as an override and records that it needs review. New projects start without a global texture overlay. This avoids silently damaging old compositions while making the departure visible.

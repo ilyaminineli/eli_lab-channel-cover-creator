@@ -49,3 +49,17 @@ npm test
 Family profiles are data, not preset layouts. M5.1 provides profile selection, editing and project snapshots without automatically changing an existing composition. M5.2 will introduce family-specific source/material permissions, and M5.3 will connect those permissions to composition controls.
 
 See [docs/FAMILY-PROFILES.md](docs/FAMILY-PROFILES.md), [docs/MILESTONES.md](docs/MILESTONES.md), [docs/PROCEDURAL-VISION.md](docs/PROCEDURAL-VISION.md), and [docs/METADATA.md](docs/METADATA.md).
+
+
+## M5.2 — Source and material rules
+
+The imported source remains embedded in its original form. Per-layer source records store available file metadata, dimensions, a creator-declared category and provenance note. Filters and viewport fitting are reversible renderer operations.
+
+- Archive Plate: source and monochrome filters; contrast permitted.
+- Collage: source, monochrome, duotone and invert filters; contrast permitted.
+- Document: source-only rendering; contrast locked; full-source fit recommended and crop requires an explicit Crop to frame choice.
+- Hybrid profiles use the intersection of source/material permissions.
+- Whole-canvas texture overlays remain unavailable under family rules because they cannot yet be applied per fragment.
+- Legacy material choices are preserved and explicitly marked for review.
+
+See [docs/SOURCE-MATERIAL-RULES.md](docs/SOURCE-MATERIAL-RULES.md). M5.3 will extend the same policy model to multiple fragments and per-fragment material passes.

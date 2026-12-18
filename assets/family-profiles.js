@@ -14,6 +14,7 @@
       rationale: "Source fidelity, purposeful plate geometry, sparse annotation and meaningful negative space.",
       source: {
         preferredKinds: ["video-frame", "creator-artwork", "photograph", "scan"],
+        acceptedKinds: ["video-frame", "creator-artwork", "photograph", "scan"],
         fidelity: "preserve-source",
         multiplicity: "one-dominant-fragment",
         preserveOriginal: true,
@@ -49,6 +50,12 @@
       },
       materials: {
         permittedTreatments: ["source-preserving-tonal-map", "threshold-study", "reversible-crop", "restrained-registration"],
+        sourceImageTreatments: ["photo", "mono"],
+        allowSourceContrast: true,
+        overlayTextures: ["none"],
+        imageFits: ["cover", "contain"],
+        recommendedImageFit: "cover",
+        cropMustBeExplicit: false,
         avoidAsDefaults: ["artificial-grain", "bloom", "sharpening", "invented-border", "automatic-colour-grade"],
         perFragmentTreatment: false,
         preserveSourceSurface: true,
@@ -87,6 +94,7 @@
       rationale: "Authentic fragments remain identifiable while their relations create a new reading.",
       source: {
         preferredKinds: ["video-frame", "creator-artwork", "photograph", "scan", "typography-fragment", "approved-fragment"],
+        acceptedKinds: ["video-frame", "creator-artwork", "photograph", "scan", "typography-fragment", "approved-fragment"],
         fidelity: "preserve-fragment-identity",
         multiplicity: "multiple-purposeful-fragments",
         preserveOriginal: true,
@@ -123,6 +131,12 @@
       },
       materials: {
         permittedTreatments: ["per-fragment-tonal-treatment", "paper-edge", "ink-overprint", "photocopy", "scan-boundary", "registration-shift", "source-specific-grain"],
+        sourceImageTreatments: ["photo", "mono", "duotone", "invert"],
+        allowSourceContrast: true,
+        overlayTextures: ["none"],
+        imageFits: ["cover", "contain"],
+        recommendedImageFit: "cover",
+        cropMustBeExplicit: false,
         avoidAsDefaults: ["uniform-glitch-overlay", "indiscriminate-scratches", "decorative-tape", "fabricated-message-ui"],
         perFragmentTreatment: true,
         preserveSourceSurface: true,
@@ -161,6 +175,7 @@
       rationale: "Genuine documentation, verified captions, provenance and information-bearing page structure.",
       source: {
         preferredKinds: ["installation-view", "performance-photograph", "actual-interface-capture", "location-record", "object-photograph", "video-frame"],
+        acceptedKinds: ["installation-view", "performance-photograph", "actual-interface-capture", "location-record", "object-photograph", "video-frame"],
         fidelity: "documentary-source-preservation",
         multiplicity: "single-or-evidence-sequence",
         preserveOriginal: true,
@@ -197,6 +212,12 @@
       },
       materials: {
         permittedTreatments: ["reversible-crop", "source-faithful-resize", "caption-panel", "page-grid"],
+        sourceImageTreatments: ["photo"],
+        allowSourceContrast: false,
+        overlayTextures: ["none"],
+        imageFits: ["contain", "cover"],
+        recommendedImageFit: "contain",
+        cropMustBeExplicit: true,
         avoidAsDefaults: ["synthetic-distress", "brand-colour-grade", "fake-stamps", "invented-archival-texture"],
         perFragmentTreatment: false,
         preserveSourceSurface: true,
@@ -359,6 +380,88 @@
     return clone(normalizeProjectModel(model));
   }
 
+  const SUPPORTED_IMAGE_TREATMENTS = ["photo", "mono", "duotone", "invert"];
+  const SUPPORTED_OVERLAY_TEXTURES = ["none", "grain", "grid", "lines"];
+  const SUPPORTED_IMAGE_FITS = ["cover", "contain"];
+  const SUPPORTED_SOURCE_KINDS = [
+    "unclassified", "video-frame", "creator-artwork", "photograph", "scan",
+    "typography-fragment", "approved-fragment", "installation-view",
+    "performance-photograph", "actual-interface-capture", "location-record",
+    "object-photograph",
+  ];
+
+  function intersection(values) {
+    if (!values.length) return [];
+    return values[0].filter((value) => values.every((list) => list.includes(value)));
+  }
+
+  function getEffectiveMaterialPolicy(model, overrideRequested = false, overrideReason = "") {
+    const normalized = normalizeProjectModel(model);
+    const familyIds = [normalized.primaryFamily, normalized.secondaryFamily]
+      .filter((id, index, list) => Boolean(id) && list.indexOf(id) === index);
+    const profiles = familyIds.map((id) => normalized.profiles[id]);
+    const materials = profiles.map((profile) => profile.materials || {});
+    const source = profiles.map((profile) => profile.source || {});
+    const overrideActive = overrideRequested === true &&
+      String(overrideReason || "").trim().length >= 8;
+    const allowedImageTreatments = intersection(materials.map((item) =>
+      Array.isArray(item.sourceImageTreatments) ? item.sourceImageTreatments : ["photo"]
+    ));
+    const allowedOverlayTextures = intersection(materials.map((item) =>
+      Array.isArray(item.overlayTextures) ? item.overlayTextures : ["none"]
+    ));
+    const allowedImageFits = intersection(materials.map((item) =>
+      Array.isArray(item.imageFits) ? item.imageFits : ["contain"]
+    ));
+    const allowedSourceKinds = intersection(source.map((item) =>
+      Array.isArray(item.acceptedKinds) ? item.acceptedKinds : []
+    ));
+    const allowSourceContrast = materials.every((item) => item.allowSourceContrast === true);
+    const cropMustBeExplicit = materials.some((item) => item.cropMustBeExplicit === true);
+    return {
+      families: familyIds,
+      allowedImageTreatments: overrideActive ? SUPPORTED_IMAGE_TREATMENTS.slice() : allowedImageTreatments,
+      allowedOverlayTextures: overrideActive ? SUPPORTED_OVERLAY_TEXTURES.slice() : allowedOverlayTextures,
+      allowedImageFits: overrideActive ? SUPPORTED_IMAGE_FITS.slice() : allowedImageFits,
+      allowedSourceKinds: overrideActive ? SUPPORTED_SOURCE_KINDS.slice(1) : allowedSourceKinds,
+      allowSourceContrast: overrideActive || allowSourceContrast,
+      cropMustBeExplicit,
+      recommendedImageFit: normalized.profiles[normalized.primaryFamily].materials.recommendedImageFit || "cover",
+      overrideRequested: Boolean(overrideRequested),
+      overrideActive,
+      overrideNeedsReason: Boolean(overrideRequested) && !overrideActive,
+      globalTextureExplanation: "Global overlays affect the whole canvas, not individual source fragments. They remain unavailable until the renderer can apply material treatments per fragment.",
+    };
+  }
+
+  function createSourceRecord(input = {}) {
+    const value = isRecord(input) ? input : {};
+    const fileName = value.fileName == null ? "" : String(value.fileName);
+    const byteSize = Number(value.byteSize);
+    const width = Number(value.width);
+    const height = Number(value.height);
+    return {
+      id: String(value.id || "source-image-1"),
+      kind: SUPPORTED_SOURCE_KINDS.includes(value.kind) ? value.kind : "unclassified",
+      fileName,
+      mimeType: value.mimeType == null ? "" : String(value.mimeType),
+      byteSize: Number.isFinite(byteSize) && byteSize >= 0 ? byteSize : null,
+      lastModified: Number.isFinite(Number(value.lastModified)) && Number(value.lastModified) > 0
+        ? Number(value.lastModified) : null,
+      width: Number.isFinite(width) && width > 0 ? width : null,
+      height: Number.isFinite(height) && height > 0 ? height : null,
+      retention: "embedded-original",
+      provenanceStatus: value.provenanceStatus ||
+        (fileName ? "file-metadata-recorded" : "unrecorded-legacy"),
+      sourceNote: String(value.sourceNote || ""),
+    };
+  }
+
+  function validateSourceKind(kind, policy) {
+    if (kind === "unclassified") return true;
+    return Boolean(policy && policy.allowedSourceKinds.includes(kind));
+  }
+
   const API = {
     SCHEMA_VERSION,
     FAMILY_IDS: FAMILY_IDS.slice(),
@@ -374,6 +477,13 @@
     replaceProfile,
     validateProfile,
     serializeProjectModel,
+    SUPPORTED_IMAGE_TREATMENTS: SUPPORTED_IMAGE_TREATMENTS.slice(),
+    SUPPORTED_OVERLAY_TEXTURES: SUPPORTED_OVERLAY_TEXTURES.slice(),
+    SUPPORTED_IMAGE_FITS: SUPPORTED_IMAGE_FITS.slice(),
+    SUPPORTED_SOURCE_KINDS: SUPPORTED_SOURCE_KINDS.slice(),
+    getEffectiveMaterialPolicy,
+    createSourceRecord,
+    validateSourceKind,
   };
 
   globalThis.CoverFamilies = API;

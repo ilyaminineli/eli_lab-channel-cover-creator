@@ -589,3 +589,13 @@ input[type="color"] {
 .variation-card .button { width:100%; min-height:30px; padding:5px; font-size:9px; }
 @media (max-width:900px) { .variation-results { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:520px) { .variation-gallery-head { align-items:flex-start; flex-direction:column; } .variation-results { grid-template-columns:1fr; } }
+
+/* M5.2 — source and material policy controls */
+.source-record-panel { margin-top:14px; padding:12px; border:1px solid var(--line); background:#111117; }
+.source-record-panel .source-kicker { margin:0 0 8px; color:var(--accent); font:9px var(--mono); letter-spacing:.1em; }
+.source-integrity { margin:0 0 10px; color:var(--text); font:10px/1.55 var(--mono); overflow-wrap:anywhere; }
+.source-record-panel .hint { margin:6px 0 10px; }
+.family-section .check-label { align-items:flex-start; }
+.family-section .check-label input { margin-top:2px; }
+select option:disabled { color:#666; }
+input:disabled, select:disabled, textarea:disabled { opacity:.58; cursor:not-allowed; }

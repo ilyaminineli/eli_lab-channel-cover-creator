@@ -50,12 +50,13 @@
     creditLine: "知声 (Chis-A) · VoiSona / ORIGINAL SONG",
     titleScale: 1,
     imageScale: 1,
+    imageFit: "cover",
     imageX: 50,
     imageY: 50,
     layout: "editorial",
     alignment: "left",
     imageTreatment: "photo",
-    texture: "grain",
+    texture: "none",
     density: 0.18,
     palette: "unfixedNight",
     accent: "#d8d17d",
@@ -96,6 +97,7 @@
     eyebrow: "eyebrow",
     creditLine: "creditLine",
     imageScale: "imageScale",
+    imageFit: "imageFit",
     imageX: "imageX",
     imageY: "imageY",
     layout: "layout",
@@ -114,7 +116,7 @@
   };
 
   function snapshot() {
-    const { image, colors, ...serializable } = state;
+    const { image, colors, materialPolicy, ...serializable } = state;
     return CoverRenderer.clone(serializable);
   }
 
@@ -189,6 +191,8 @@
       imageLayer.imageX = state.imageX;
       imageLayer.imageY = state.imageY;
       imageLayer.imageTreatment = state.imageTreatment;
+      imageLayer.imageContrast = state.contrast;
+      imageLayer.imageFit = state.imageFit || "cover";
     }
   }
 
@@ -212,12 +216,99 @@
     $("familyVersion").textContent = "PROFILE " + active.profileVersion + " / " + active.id.toUpperCase();
     $("familyRationale").value = active.rationale || "";
     $("familyIntent").value = model.hybridNote || model.projectNotes || "";
+    $("familyMaterialOverride").checked = state.familyMaterialOverride === true;
+    const reasonEditor = $("familyMaterialOverrideReason");
+    if (document.activeElement !== reasonEditor) reasonEditor.value = state.familyMaterialOverrideReason || "";
     const editor = $("familyProfileJson");
     if (document.activeElement !== editor) editor.value = JSON.stringify(active, null, 2);
   }
 
+  function updateMaterialControls() {
+    const policy = CoverFamilies.getEffectiveMaterialPolicy(
+      state.familyProfile,
+      state.familyMaterialOverride,
+      state.familyMaterialOverrideReason,
+    );
+    state.materialPolicy = policy;
+    const imageLayer = getLayer("image-source") || getLayer("image-placeholder");
+    const sourceRecord = imageLayer && imageLayer.sourceRecord;
+    const setAllowedOptions = (id, allowed) => {
+      const select = $(id);
+      Array.from(select.options).forEach((option) => {
+        option.disabled = option.value !== "none" && !allowed.includes(option.value);
+      });
+    };
+    setAllowedOptions("imageTreatment", policy.allowedImageTreatments);
+    setAllowedOptions("texture", policy.allowedOverlayTextures);
+    setAllowedOptions("imageFit", policy.allowedImageFits);
+
+    const hasImage = Boolean(state.imageData && imageLayer && imageLayer.type === "image");
+    $("imageTreatment").disabled = !hasImage;
+    $("imageFit").disabled = !hasImage || policy.allowedImageFits.length < 2;
+    $("imageScale").disabled = !hasImage || (policy.cropMustBeExplicit && state.imageFit === "contain");
+    $("imageX").disabled = !hasImage;
+    $("imageY").disabled = !hasImage;
+    $("contrast").disabled = !hasImage || !policy.allowSourceContrast;
+    $("texture").disabled = policy.allowedOverlayTextures.filter((item) => item !== "none").length === 0;
+
+    const requestedTreatment = state.imageTreatment || "photo";
+    const treatmentBlocked = hasImage && !policy.allowedImageTreatments.includes(requestedTreatment);
+    $("imageTreatmentHint").textContent = treatmentBlocked
+      ? requestedTreatment.toUpperCase() + " is suspended by the active family rule. The original source is rendered unchanged; the saved selection is retained."
+      : "Image treatment is a reversible renderer filter; the imported source bytes are never rewritten.";
+    $("contrastHint").textContent = policy.allowSourceContrast
+      ? "Contrast is applied at render time and never baked into the uploaded source."
+      : "Contrast is locked by the active family policy. The original source contrast is preserved.";
+    $("textureHint").textContent = policy.allowedOverlayTextures.some((item) => item !== "none")
+      ? "Available overlays are explicit, reversible canvas treatments."
+      : policy.globalTextureExplanation;
+    $("imageFitHint").textContent = policy.cropMustBeExplicit
+      ? "Document recommends " + policy.recommendedImageFit + ". Choose Crop to frame explicitly before increasing scale; Fit entire source remains uncropped."
+      : "Fit entire source preserves the full image. Crop to frame clips only the display viewport; the original remains embedded.";
+
+    $("familyMaterialPolicySummary").textContent = policy.overrideActive
+      ? "MATERIAL OVERRIDE ACTIVE / " + policy.families.join(" + ") + " / reason recorded."
+      : policy.overrideNeedsReason
+        ? "OVERRIDE REQUESTED BUT INACTIVE / enter a reason of at least 8 characters."
+        : "ACTIVE SOURCE RULES / " + policy.families.join(" + ") + " / restrictions combine by intersection.";
+
+    const kindSelect = $("sourceKind");
+    Array.from(kindSelect.options).forEach((option) => {
+      option.disabled = option.value !== "unclassified" && !policy.allowedSourceKinds.includes(option.value);
+    });
+    kindSelect.disabled = !hasImage;
+    $("sourceNote").disabled = !hasImage;
+    if (sourceRecord) {
+      kindSelect.value = sourceRecord.kind || "unclassified";
+      const name = sourceRecord.fileName || "Filename not recorded (legacy project)";
+      const dimensions = sourceRecord.width && sourceRecord.height
+        ? sourceRecord.width + " × " + sourceRecord.height + " px"
+        : "dimensions unavailable";
+      const bytes = sourceRecord.byteSize
+        ? (sourceRecord.byteSize / 1024).toFixed(1) + " KiB"
+        : "file size unavailable";
+      $("sourceIntegrity").textContent =
+        "ORIGINAL EMBEDDED / " + name + " / " + dimensions + " / " + bytes +
+        " / " + (sourceRecord.provenanceStatus || "provenance unrecorded") +
+        ". Renderer treatments remain reversible.";
+      $("sourceNote").value = sourceRecord.sourceNote || "";
+      const kindBlocked = sourceRecord.kind !== "unclassified" &&
+        !policy.allowedSourceKinds.includes(sourceRecord.kind);
+      $("sourceKindHint").textContent = kindBlocked
+        ? "Declared source kind is outside the active family combination. The record is retained; classify it differently only when accurate, or document a material override."
+        : sourceRecord.kind === "unclassified"
+          ? "Source kind is not inferred. Select the accurate category and add provenance/context below."
+          : "Source kind is creator-declared metadata, not an automatic image classifier.";
+    } else {
+      $("sourceIntegrity").textContent = "NO SOURCE IMAGE / upload artwork to create a retained source record.";
+      $("sourceNote").value = "";
+      $("sourceKindHint").textContent = "No source has been imported.";
+    }
+  }
+
   function render() {
     updateFamilyPanel();
+    updateMaterialControls();
     state.colors = currentPalette();
     state.layers = CoverRenderer.normalizeLayers(state.layers);
     syncEditorialText();
@@ -315,6 +406,15 @@
       project.familyProfile,
       project.familyId || "archive-plate",
     );
+    migrated.imageFit = project.imageFit || "cover";
+    const legacyMaterialChoice = project.familyMaterialOverride === undefined && (
+      (project.texture && project.texture !== "none") ||
+      (project.imageTreatment && project.imageTreatment !== "photo") ||
+      (Number(project.contrast ?? 1) !== 1)
+    );
+    migrated.familyMaterialOverride = project.familyMaterialOverride === true || Boolean(legacyMaterialChoice);
+    migrated.familyMaterialOverrideReason = project.familyMaterialOverrideReason ||
+      (legacyMaterialChoice ? "Preserved legacy material choices; review against current family rules." : "");
     migrated.titleTypeface =
       project.titleTypeface || project.typeface || DEFAULTS.titleTypeface;
     migrated.supportTypeface =
@@ -330,6 +430,15 @@
       migrated.layers = CoverRenderer.createDefaultLayers(migrated);
     }
     migrated.layers = CoverRenderer.normalizeLayers(migrated.layers);
+    const migratedImageLayer = migrated.layers.find((layer) =>
+      ["image-source", "image-placeholder"].includes(layer.id),
+    );
+    if (migratedImageLayer && !migratedImageLayer.sourceRecord) {
+      migratedImageLayer.sourceRecord = CoverFamilies.createSourceRecord({
+        kind: "unclassified",
+        provenanceStatus: "unrecorded-legacy",
+      });
+    }
     migrated.layers = migrated.layers.filter(
       (layer) => !["marker", "specimen-label"].includes(layer.id),
     );
@@ -370,6 +479,16 @@
           placeholder.type = "image";
         }
         if (source) source.type = "image";
+        const activeSource = source || placeholder;
+        if (activeSource) {
+          const previous = activeSource.sourceRecord || {};
+          activeSource.sourceRecord = CoverFamilies.createSourceRecord({
+            ...previous,
+            width: state.image.width,
+            height: state.image.height,
+            provenanceStatus: previous.provenanceStatus || "unrecorded-legacy",
+          });
+        }
       } catch {
         $("status").textContent = "IMAGE COULD NOT BE LOADED — RELINK SOURCE";
       }
@@ -621,7 +740,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function applyImage(dataUrl) {
+  function applyImage(dataUrl, file = null) {
     state.imageData = dataUrl;
     return hydrateImage(dataUrl).then((image) => {
       state.image = image;
@@ -645,6 +764,18 @@
       imageLayer.imageX = state.imageX;
       imageLayer.imageY = state.imageY;
       imageLayer.imageTreatment = state.imageTreatment;
+      imageLayer.imageContrast = state.contrast;
+      imageLayer.imageFit = state.imageFit || "cover";
+      imageLayer.sourceRecord = CoverFamilies.createSourceRecord({
+        kind: "unclassified",
+        fileName: file && file.name,
+        mimeType: file && file.type,
+        byteSize: file && file.size,
+        lastModified: file && file.lastModified,
+        width: image.width,
+        height: image.height,
+        provenanceStatus: file ? "file-metadata-recorded" : "provenance-unrecorded",
+      });
       render();
     });
   }
@@ -656,6 +787,7 @@
     state.image = null;
     const imageLayer = getLayer("image-source");
     if (imageLayer) {
+      delete imageLayer.sourceRecord;
       imageLayer.type = "placeholder";
       imageLayer.id = "image-placeholder";
       imageLayer.name = "Image placeholder";
@@ -750,6 +882,39 @@
       });
     });
 
+    $("familyMaterialOverride").addEventListener("change", (event) => {
+      pushHistory();
+      state.familyMaterialOverride = event.target.checked;
+      render();
+    });
+    $("familyMaterialOverrideReason").addEventListener("change", (event) => {
+      pushHistory();
+      state.familyMaterialOverrideReason = event.target.value;
+      render();
+    });
+    $("sourceKind").addEventListener("change", (event) => {
+      const imageLayer = getLayer("image-source");
+      if (!imageLayer || !imageLayer.sourceRecord) return;
+      const policy = CoverFamilies.getEffectiveMaterialPolicy(
+        state.familyProfile, state.familyMaterialOverride, state.familyMaterialOverrideReason,
+      );
+      if (!CoverFamilies.validateSourceKind(event.target.value, policy)) {
+        render();
+        $("status").textContent = "SOURCE KIND NOT ACCEPTED / use a supported family category or a documented override.";
+        return;
+      }
+      pushHistory();
+      imageLayer.sourceRecord = { ...imageLayer.sourceRecord, kind: event.target.value };
+      render();
+    });
+    $("sourceNote").addEventListener("change", (event) => {
+      const imageLayer = getLayer("image-source");
+      if (!imageLayer || !imageLayer.sourceRecord) return;
+      pushHistory();
+      imageLayer.sourceRecord = { ...imageLayer.sourceRecord, sourceNote: event.target.value };
+      render();
+    });
+
     $("familyPrimary").addEventListener("change", (event) => {
       const nextFamily = event.target.value;
       if (!CoverFamilies.FAMILY_IDS.includes(nextFamily)) return;
@@ -809,7 +974,7 @@
       pushHistory();
       const reader = new FileReader();
       reader.onload = () =>
-        applyImage(reader.result).catch(() => {
+        applyImage(reader.result, file).catch(() => {
           $("status").textContent = "IMAGE COULD NOT BE LOADED";
         });
       reader.readAsDataURL(file);
@@ -843,6 +1008,8 @@
       state = {
         ...DEFAULTS,
         familyProfile: CoverFamilies.createProjectModel("archive-plate"),
+        familyMaterialOverride: false,
+        familyMaterialOverrideReason: "",
         metadata: { ...DEFAULT_METADATA },
         image: null,
         layers: [],
