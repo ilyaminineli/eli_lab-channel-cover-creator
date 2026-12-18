@@ -70,10 +70,10 @@ assert.ok(report.textOverflow.includes("title"));assert.ok(Array.isArray(report.
 assert.equal(report.quality,undefined);assert.equal(report.overall,undefined);
 const app=fs.readFileSync(path.join(__dirname,"..","assets","app.js"),"utf8");
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
-for (const token of ["renderVariationStudy", "CoverVariation.generateCandidates", "applyVariation"]) {
+for (const token of ["renderVariationStudy", "CoverVariation.generateCandidates", "applyVariation", "Use this cover"]) {
   assert.ok(app.includes(token), "Quick generation keeps the comparison engine wired: " + token);
 }
-for (const token of ['id="randomise"', 'id="generateAgain"', 'id="variationGallery"', 'id="variationResults"', 'Generate 4 cover directions', 'Use this cover', 'Fine-tune / manual controls']) {
+for (const token of ['id="randomise"', 'id="generateAgain"', 'id="variationGallery"', 'id="variationResults"', 'Generate 4 cover directions', 'Fine-tune / manual controls']) {
   assert.ok(html.includes(token), "Quick generator UI is missing: " + token);
 }
 for (const token of ['id="studyPreviewScale"', 'id="toggleStudyExcluded"', 'id="restoreStudyParent"', 'id="studySummary"', 'id="familyProfileJson"', 'id="variationMode"', 'id="variationScope"']) {
